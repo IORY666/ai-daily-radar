@@ -272,7 +272,13 @@ npm run pipeline:push -- --latest
 
 ---
 
-## 9. 测试与部署
+## 9. 开源许可证
+
+本项目采用 **MIT License**，允许个人与商业使用、修改、分发和再许可；请保留版权与许可声明。完整文本见 [LICENSE](LICENSE)。
+
+---
+
+## 10. 测试与部署
 
 ```powershell
 npm run typecheck
@@ -303,7 +309,7 @@ SQLite 适合单机 Demo；并发 Worker、Serverless 或多实例部署请使�
 
 ---
 
-## 10. 已知限制与未实现项
+## 11. 已知限制与未实现项
 
 - 第一版是**单工作区 Demo 用户**，没有完整注册登录、团队/角色权限与计费；公开部署前应加 SSO 或访问网关。
 - 没有社区评论、用户投稿、原生 App、X/Twitter 全量抓取、复杂 RAG 问答。
