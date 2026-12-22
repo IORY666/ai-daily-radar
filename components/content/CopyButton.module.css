@@ -1,0 +1,42 @@
+.button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line, rgba(16, 37, 50, 0.14));
+  border-radius: 9px;
+  background: var(--surface-raised, #fffaf2);
+  color: var(--ink-soft, #39505c);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 720;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.button:hover {
+  border-color: var(--line-strong, rgba(16, 37, 50, 0.24));
+  background: var(--surface-subtle, #ece5d8);
+  color: var(--ink, #102532);
+}
+
+.copied {
+  border-color: color-mix(in srgb, var(--teal, #1c8d83) 34%, var(--line, rgba(16, 37, 50, 0.14)));
+  background: var(--teal-soft, #e4f2ef);
+  color: var(--teal-strong, #0c6b64);
+}
+
+.error {
+  border-color: color-mix(in srgb, var(--signal, #e76547) 38%, var(--line, rgba(16, 37, 50, 0.14)));
+  background: var(--signal-soft, #fcebe4);
+  color: var(--signal-strong, #a93e29);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
