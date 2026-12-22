@@ -60,7 +60,7 @@ export async function generateDigestForUser(
   }));
   const ranked = rankForUser(rankable, signals, feedbacks, now);
   const byId = new Map(contents.map((item) => [item.id, item]));
-  const rankedContents = ranked.map((r) => ({ ...byId.get(r.id)!, finalScore: r.finalScore, topicMatch: r.topicMatch })).filter((item) => Boolean(item.id));
+  const rankedContents = ranked.map((r) => { const original = byId.get(r.id); return { ...original!, tags: r.tags, finalScore: r.finalScore, topicMatch: r.topicMatch }; }).filter((item) => Boolean(item.id));
 
   const factor = Math.min(1.25, Math.max(0.56, pref.readingMinutes / 15));
   const limits = {

@@ -11,6 +11,7 @@ export const getCurrentUser = cache(async () => {
   if (user) return user;
   return prisma.user.upsert({
     where: { id: DEMO_USER_ID },
+    update: {},
     create: {
       id: DEMO_USER_ID,
       name: "林墨",

@@ -32,7 +32,8 @@ export async function collectGithub(endpoint: string, options: { maxItems?: numb
   const headers: Record<string, string> = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
   if (token) headers.Authorization = `Bearer ${token}`;
   const maxItems = Math.min(options.maxItems ?? 8, 10);
-  const query = endpoint.trim();
+  const cutoff90 = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
+  const query = endpoint.trim().replaceAll("{date90}", cutoff90);
   const sort = options.sort === "created" ? "created" : "stars";
   const searchUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=${sort}&order=desc&per_page=${maxItems}`;
   const response = await fetchWithTimeout(searchUrl, { headers });

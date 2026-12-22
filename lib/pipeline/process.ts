@@ -27,6 +27,14 @@ import type { CollectedItem } from "@/lib/collectors/types";
 
 type SourceLike = Prisma.SourceGetPayload<object>;
 
+export interface BuildContentResult {
+  skipped: boolean;
+  contentId?: string | null;
+  existed?: boolean;
+  reasons?: string[];
+  growthBaseline?: boolean;
+}
+
 export async function upsertRawItemAndCluster(source: SourceLike, item: CollectedItem) {
   const existing = await prisma.rawItem.findUnique({
     where: { sourceId_externalId: { sourceId: source.id, externalId: item.externalId } },
@@ -134,7 +142,7 @@ async function buildProjectContent(
 ) {
   const meta = parseJson<Record<string, unknown>>(primary.rawMetaJson, {});
   const repoFullName = String(meta.repoFullName ?? "");
-  if (!repoFullName) return null;
+  if (!repoFullName) return { skipped: true, contentId: null, existed: false, reasons: ["缺少 GitHub 仓库元数据"] };
   const stars = Number(meta.stars ?? 0);
   const todayKey = getDateKey(new Date(), "UTC");
   const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000);
@@ -289,7 +297,7 @@ function inferType(primary: Prisma.RawItemGetPayload<{ include: { source: true }
   return "EVENT";
 }
 
-export async function buildContentFromCluster(clusterId: string) {
+export async function buildContentFromCluster(clusterId: string): Promise<BuildContentResult> {
   const existing = await prisma.contentItem.findUnique({ where: { clusterId }, include: { projectProfile: true } });
   if (existing) return { skipped: false, contentId: existing.id, existed: true };
   const cluster = await prisma.storyCluster.findUnique({
