@@ -115,10 +115,15 @@ export default async function TodayPage() {
   const timeZone = normalizeTimeZone(preference?.timezone);
   const now = new Date();
   const todayKey = getDateKey(now, timeZone);
+  const demoSetting = await prisma.appSetting.findUnique({
+    where: { key: "demoMode" },
+    select: { valueJson: true },
+  });
+  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
 
   const digestInclude = {
     items: {
-      where: { contentItem: { status: "PUBLISHED", hidden: false } },
+      where: { contentItem: { status: "PUBLISHED", hidden: false, isDemo: demoMode } },
       orderBy: [{ position: "asc" as const }, { id: "asc" as const }],
       include: {
         contentItem: {
@@ -136,14 +141,14 @@ export default async function TodayPage() {
   } satisfies Prisma.DailyDigestInclude;
 
   const todayDigest = await prisma.dailyDigest.findFirst({
-    where: { userId: user.id, digestDate: todayKey, status: "PUBLISHED" },
+    where: { userId: user.id, digestDate: todayKey, status: "PUBLISHED", isDemo: demoMode },
     include: digestInclude,
   });
 
   const digest =
     todayDigest ??
     (await prisma.dailyDigest.findFirst({
-      where: { userId: user.id, status: "PUBLISHED" },
+      where: { userId: user.id, status: "PUBLISHED", isDemo: demoMode },
       orderBy: [{ digestDate: "desc" }, { generatedAt: "desc" }],
       include: digestInclude,
     }));

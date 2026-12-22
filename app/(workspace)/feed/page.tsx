@@ -57,13 +57,19 @@ function readSort(value: string): FeedSort {
 export default async function FeedPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const [params, user] = await Promise.all([searchParams, getCurrentUser()]);
 
-  const [preference, contents, stateRows, demoSetting] = await Promise.all([
+  const demoSetting = await prisma.appSetting.findUnique({
+    where: { key: "demoMode" },
+    select: { valueJson: true },
+  });
+  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
+
+  const [preference, contents, stateRows] = await Promise.all([
     prisma.userPreference.findUnique({
       where: { userId: user.id },
       select: { timezone: true },
     }),
     prisma.contentItem.findMany({
-      where: { status: "PUBLISHED", hidden: false },
+      where: { status: "PUBLISHED", hidden: false, isDemo: demoMode },
       include: { projectProfile: true },
       orderBy: [{ finalScore: "desc" }, { publishedAt: "desc" }],
     }),
@@ -77,15 +83,10 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
         hidden: true,
       },
     }),
-    prisma.appSetting.findUnique({
-      where: { key: "demoMode" },
-      select: { valueJson: true },
-    }),
   ]);
 
   const now = new Date();
   const timeZone = normalizeTimeZone(preference?.timezone);
-  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
 
   const stateByContent = new Map(stateRows.map((state) => [state.contentItemId, state]));
   const visibleContents = contents.filter((item) => !stateByContent.get(item.id)?.hidden);

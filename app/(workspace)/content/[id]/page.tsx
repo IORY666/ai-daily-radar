@@ -47,11 +47,19 @@ interface DetailPageProps {
 
 export async function generateMetadata({ params }: DetailPageProps): Promise<Metadata> {
   const { id } = await params;
-  const item = await prisma.contentItem.findUnique({
-    where: { id },
-    select: { title: true, oneLine: true, status: true, hidden: true },
-  });
-  if (!item || !(item.status === "HIDDEN" || (item.status === "PUBLISHED" && !item.hidden))) {
+  const [item, demoSetting] = await Promise.all([
+    prisma.contentItem.findUnique({
+      where: { id },
+      select: { title: true, oneLine: true, status: true, hidden: true, isDemo: true },
+    }),
+    prisma.appSetting.findUnique({ where: { key: "demoMode" }, select: { valueJson: true } }),
+  ]);
+  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
+  if (
+    !item ||
+    item.isDemo !== demoMode ||
+    !(item.status === "HIDDEN" || (item.status === "PUBLISHED" && !item.hidden))
+  ) {
     return { title: "内容未找到" };
   }
   return { title: item.title, description: item.oneLine };
@@ -157,14 +165,18 @@ export default async function ContentDetailPage({ params }: DetailPageProps) {
   const { id } = await params;
   const user = await getCurrentUser();
 
-  const [preference, content] = await Promise.all([
+  const [preference, demoSetting] = await Promise.all([
     prisma.userPreference.findUnique({
       where: { userId: user.id },
       select: { timezone: true },
     }),
-    prisma.contentItem.findUnique({
-      where: { id },
-      include: {
+    prisma.appSetting.findUnique({ where: { key: "demoMode" }, select: { valueJson: true } }),
+  ]);
+  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
+
+  const content = await prisma.contentItem.findUnique({
+    where: { id },
+    include: {
         projectProfile: true,
         cluster: {
           include: {
@@ -186,11 +198,11 @@ export default async function ContentDetailPage({ params }: DetailPageProps) {
           },
         },
       },
-    }),
-  ]);
+  });
 
   if (
     !content ||
+    content.isDemo !== demoMode ||
     (content.status !== "HIDDEN" && (content.status !== "PUBLISHED" || content.hidden))
   ) {
     notFound();
@@ -203,6 +215,7 @@ export default async function ContentDetailPage({ params }: DetailPageProps) {
     where: {
       status: "PUBLISHED",
       hidden: false,
+      isDemo: demoMode,
       id: { not: content.id },
       states: {
         none: {

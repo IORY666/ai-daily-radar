@@ -18,6 +18,23 @@ function asDate(value?: string) {
   return Number.isNaN(date.getTime()) ? new Date() : date;
 }
 
+/** Feed author fields vary between strings, string arrays and Atom author objects. */
+export function normalizeFeedAuthor(value: unknown): string | null {
+  if (typeof value === "string") {
+    const text = value.replace(/\s+/g, " ").trim();
+    return text ? text.slice(0, 300) : null;
+  }
+  if (Array.isArray(value)) {
+    const names = value.map(normalizeFeedAuthor).filter((name): name is string => Boolean(name));
+    return names.length ? [...new Set(names)].join(", ").slice(0, 300) : null;
+  }
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return normalizeFeedAuthor(record.name) ?? normalizeFeedAuthor(record.email);
+  }
+  return null;
+}
+
 export async function collectRss(endpoint: string, options: { maxItems?: number } = {}): Promise<CollectResult> {
   const maxItems = Math.min(options.maxItems ?? 24, 50);
   const response = await fetchWithTimeout(endpoint, { headers: { Accept: "application/rss+xml, application/atom+xml, text/xml, */*" } });
@@ -37,11 +54,11 @@ export async function collectRss(endpoint: string, options: { maxItems?: number 
       entry.summary ??
       "";
     const excerpt = stripHtml(snippetRaw).slice(0, 900);
-    const author =
+    const author = normalizeFeedAuthor(
       entry.creator ??
-      (entry as unknown as Record<string, string>).dcCreator ??
-      (entry as unknown as { author?: string }).author ??
-      null;
+        (entry as unknown as Record<string, unknown>).dcCreator ??
+        (entry as unknown as { author?: unknown }).author,
+    );
     items.push({
       externalId: entry.guid ?? urlish,
       title,

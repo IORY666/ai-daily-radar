@@ -155,6 +155,7 @@ function GlobalSearch({ compact = false }: { compact?: boolean }) {
 function SidebarContents({
   pathname,
   user,
+  demoMode,
   readingPercent,
   onNavigate,
   onClose,
@@ -162,6 +163,7 @@ function SidebarContents({
 }: {
   pathname: string;
   user: ShellUser;
+  demoMode: boolean;
   readingPercent: number;
   onNavigate: () => void;
   onClose?: () => void;
@@ -292,12 +294,19 @@ function SidebarContents({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <p className="truncate text-sm font-semibold text-white">{user.name}</p>
-              <span className="rounded-full border border-signal/35 bg-signal/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#ffad99]">
-                Demo
+              <span
+                className={cn(
+                  "rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider",
+                  demoMode
+                    ? "border-signal/35 bg-signal/15 text-[#ffad99]"
+                    : "border-teal/40 bg-teal/20 text-[#8fe0d5]",
+                )}
+              >
+                {demoMode ? "Demo" : "Live"}
               </span>
             </div>
             <p className="mt-0.5 truncate text-[10px] text-white/55">
-              演示用户 · {user.role === "ADMIN" ? "管理员" : "成员"}
+              {demoMode ? "演示用户" : "正式工作区"} · {user.role === "ADMIN" ? "管理员" : "成员"}
             </p>
           </div>
         </div>
@@ -403,6 +412,7 @@ export function AppShell({
         <SidebarContents
           pathname={pathname}
           user={user}
+          demoMode={demoMode}
           readingPercent={readingPercent}
           onNavigate={() => setDrawerOpen(false)}
         />
@@ -426,6 +436,7 @@ export function AppShell({
             <SidebarContents
               pathname={pathname}
               user={user}
+              demoMode={demoMode}
               readingPercent={readingPercent}
               onNavigate={() => setDrawerOpen(false)}
               onClose={() => closeDrawer(true)}

@@ -85,7 +85,7 @@ export async function generateDigestForUser(
   const rawCount = allSelected.reduce((sum, item) => sum + item.cluster.rawItems.length, 0);
   const dateLabel = formatDateLabel(digestDate);
   const topTags = parseJson<string[]>(top.tagsJson, []).filter((tag) => !["AI 动态", "多源印证", "项目", "实用技巧"].includes(tag)).slice(0, 3);
-  const fallbackOneLine = `今天值得记住的主线是「${topTags.join(" × ") || "AI 落地"}」：${top.oneLine}`.slice(0, 240);
+  const fallbackOneLine = `今日主线集中在「${topTags.join(" × ") || "AI 落地"}」。当前未配置 LLM，以下为真实来源的规则摘要与元数据；配置模型后可生成完整中文解读。`.slice(0, 240);
   const fallbackAction = buildFallbackAction(selection.tips[0] ?? selection.mustRead.find((item) => item.type === "TIP") ?? selection.projects[0] ?? top);
 
   let aiMeta = null;

@@ -23,6 +23,7 @@ import {
   type FeedbackSignal,
 } from "@/lib/ranking";
 import { getDateKey, parseJson } from "@/lib/utils";
+import { isDemoMode } from "@/lib/settings";
 import type { CollectedItem } from "@/lib/collectors/types";
 
 type SourceLike = Prisma.SourceGetPayload<object>;
@@ -407,7 +408,7 @@ export async function buildContentFromCluster(clusterId: string): Promise<BuildC
       finalScore: baseScore,
       aiModel: ai ? await getLlmModelName() : "rule-based",
       aiGeneratedAt: ai ? new Date() : null,
-      status: ai?.shouldPublish === false ? "PENDING" : "PUBLISHED",
+      status: ai && ai.shouldPublish !== false ? "PUBLISHED" : "PENDING",
       needsReview,
       reviewNote: ai?.reviewNote || (aiError ? `AI 解读失败，已降级为规则摘要：${aiError}` : !ai ? "未配置 LLM，当前为规则摘要，等待 AI 解读。" : lowEvidence ? "检测到传闻/未证实措辞，请人工确认。" : null),
     },
@@ -419,11 +420,20 @@ function priorityLow(trustWeight: number) {
   return trustWeight < 0.7;
 }
 
-export async function recalculateContentScores(userId: string) {
+export async function recalculateContentScores(userId: string, options: { demoMode?: boolean } = {}) {
+  const demoMode = options.demoMode ?? (await isDemoMode());
   const [pref, feedbackRows, items] = await Promise.all([
     prisma.userPreference.findUnique({ where: { userId } }),
-    prisma.feedback.findMany({ where: { userId }, include: { contentItem: { select: { tagsJson: true, type: true } } }, orderBy: { createdAt: "desc" }, take: 300 }),
-    prisma.contentItem.findMany({ where: { status: "PUBLISHED", hidden: false } }),
+    prisma.feedback.findMany({
+      where: {
+        userId,
+        OR: [{ contentItemId: null }, { contentItem: { isDemo: demoMode } }],
+      },
+      include: { contentItem: { select: { tagsJson: true, type: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 300,
+    }),
+    prisma.contentItem.findMany({ where: { status: "PUBLISHED", hidden: false, isDemo: demoMode } }),
   ]);
   if (!pref) return 0;
   const signals = parsePreferenceSignals(pref);

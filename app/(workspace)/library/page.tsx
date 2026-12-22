@@ -52,19 +52,21 @@ export default async function LibraryPage({
 }) {
   const [params, user] = await Promise.all([searchParams, getCurrentUser()]);
 
-  const [preference, demoSetting, stateRows] = await Promise.all([
+  const demoSetting = await prisma.appSetting.findUnique({
+    where: { key: "demoMode" },
+    select: { valueJson: true },
+  });
+  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
+
+  const [preference, stateRows] = await Promise.all([
     prisma.userPreference.findUnique({
       where: { userId: user.id },
       select: { timezone: true },
     }),
-    prisma.appSetting.findUnique({
-      where: { key: "demoMode" },
-      select: { valueJson: true },
-    }),
     prisma.contentState.findMany({
       where: {
         userId: user.id,
-        contentItem: { status: "PUBLISHED", hidden: false },
+        contentItem: { status: "PUBLISHED", hidden: false, isDemo: demoMode },
         OR: [
           { saved: true },
           { readLater: true },
@@ -93,7 +95,6 @@ export default async function LibraryPage({
 
   const now = new Date();
   const timeZone = normalizeTimeZone(preference?.timezone);
-  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
 
   const items: LibraryItemData[] = stateRows.map((row) => {
     const item = row.contentItem;

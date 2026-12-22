@@ -13,13 +13,19 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   const user = await getCurrentUser();
   const now = new Date();
 
-  const [demoSetting, notificationRows, readingDigest, preference] = await Promise.all([
-    prisma.appSetting.findUnique({
-      where: { key: CONFIG_KEYS.demoMode },
-      select: { valueJson: true },
-    }),
+  const demoSetting = await prisma.appSetting.findUnique({
+    where: { key: CONFIG_KEYS.demoMode },
+    select: { valueJson: true },
+  });
+  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
+
+  const [notificationRows, readingDigest, preference] = await Promise.all([
     prisma.pushRecord.findMany({
-      where: { userId: user.id, channel: "inapp" },
+      where: {
+        userId: user.id,
+        channel: "inapp",
+        OR: [{ digest: { isDemo: demoMode } }, { contentItem: { isDemo: demoMode } }],
+      },
       orderBy: { createdAt: "desc" },
       take: 12,
       select: {
@@ -36,12 +42,12 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
       },
     }),
     prisma.dailyDigest.findFirst({
-      where: { userId: user.id, status: "PUBLISHED" },
+      where: { userId: user.id, status: "PUBLISHED", isDemo: demoMode },
       orderBy: [{ digestDate: "desc" }, { generatedAt: "desc" }],
       select: {
         digestDate: true,
         items: {
-          where: { contentItem: { status: "PUBLISHED", hidden: false } },
+          where: { contentItem: { status: "PUBLISHED", hidden: false, isDemo: demoMode } },
           select: {
             contentItem: {
               select: {
@@ -65,8 +71,6 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
 
   const timeZone = normalizeTimeZone(preference?.timezone);
   const dates = formatCurrentDates(now, timeZone);
-  const demoValue = parseJson<boolean>(demoSetting?.valueJson, false);
-  const demoMode = demoValue === true;
   const readingBudget = preference?.readingMinutes ?? 15;
   const readMinutes =
     readingDigest?.items.reduce((total, entry) => {

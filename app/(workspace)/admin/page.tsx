@@ -38,9 +38,16 @@ function cleanTags(rawJson: string) {
 }
 
 export default async function AdminPage() {
-  const pendingWhere = { OR: [{ status: "PENDING" }, { needsReview: true }] };
   const user = await getCurrentUser();
-  const preference = await prisma.userPreference.findUnique({ where: { userId: user.id } });
+  const [preference, settingRows] = await Promise.all([
+    prisma.userPreference.findUnique({ where: { userId: user.id } }),
+    prisma.appSetting.findMany({ orderBy: { key: "asc" } }),
+  ]);
+  const settingsMap = new Map<string, unknown>(
+    settingRows.map((row) => [row.key, parseJson<unknown>(row.valueJson, null)]),
+  );
+  const demoMode = settingsMap.get("demoMode") === true;
+  const pendingWhere = { isDemo: demoMode, OR: [{ status: "PENDING" }, { needsReview: true }] };
 
   const [
     sources,
@@ -48,7 +55,6 @@ export default async function AdminPage() {
     pendingContent,
     projects,
     pushRecords,
-    settingRows,
     rawItemCount,
     clusterCount,
     duplicateClusterCount,
@@ -58,6 +64,7 @@ export default async function AdminPage() {
     pushRecordCount,
   ] = await Promise.all([
     prisma.source.findMany({
+      where: { isDemo: demoMode },
       orderBy: [{ enabled: "desc" }, { name: "asc" }],
       include: {
         _count: { select: { rawItems: true, runs: true } },
@@ -65,7 +72,7 @@ export default async function AdminPage() {
       },
     }),
     prisma.storyCluster.findMany({
-      where: { sourceCount: { gt: 1 } },
+      where: { sourceCount: { gt: 1 }, rawItems: { some: { isDemo: demoMode } } },
       orderBy: { lastSeenAt: "desc" },
       take: 60,
       include: {
@@ -83,11 +90,13 @@ export default async function AdminPage() {
       take: 80,
     }),
     prisma.projectProfile.findMany({
+      where: { contentItem: { isDemo: demoMode } },
       orderBy: { rankScore: "desc" },
       take: 50,
       include: { contentItem: { select: { id: true, title: true, status: true } } },
     }),
     prisma.pushRecord.findMany({
+      where: { OR: [{ digest: { isDemo: demoMode } }, { contentItem: { isDemo: demoMode } }] },
       orderBy: { createdAt: "desc" },
       take: 60,
       include: {
@@ -96,19 +105,15 @@ export default async function AdminPage() {
         digest: { select: { title: true, digestDate: true } },
       },
     }),
-    prisma.appSetting.findMany({ orderBy: { key: "asc" } }),
-    prisma.rawItem.count(),
-    prisma.storyCluster.count(),
-    prisma.storyCluster.count({ where: { sourceCount: { gt: 1 } } }),
+    prisma.rawItem.count({ where: { isDemo: demoMode } }),
+    prisma.storyCluster.count({ where: { rawItems: { some: { isDemo: demoMode } } } }),
+    prisma.storyCluster.count({ where: { sourceCount: { gt: 1 }, rawItems: { some: { isDemo: demoMode } } } }),
     prisma.contentItem.count({ where: pendingWhere }),
-    prisma.contentItem.count({ where: { status: "PUBLISHED", hidden: false } }),
-    prisma.projectProfile.count(),
-    prisma.pushRecord.count(),
+    prisma.contentItem.count({ where: { status: "PUBLISHED", hidden: false, isDemo: demoMode } }),
+    prisma.projectProfile.count({ where: { contentItem: { isDemo: demoMode } } }),
+    prisma.pushRecord.count({ where: { OR: [{ digest: { isDemo: demoMode } }, { contentItem: { isDemo: demoMode } }] } }),
   ]);
 
-  const settingsMap = new Map<string, unknown>(
-    settingRows.map((row) => [row.key, parseJson<unknown>(row.valueJson, null)]),
-  );
   const rawThreshold = Number(settingsMap.get("realtimeThreshold"));
   const realtimeThreshold = Number.isFinite(rawThreshold) ? Math.min(100, Math.max(0, Math.round(rawThreshold))) : 88;
 
@@ -253,7 +258,7 @@ export default async function AdminPage() {
     projects: projectViews,
     pushRecords: pushViews,
     settings: {
-      demoMode: settingsMap.has("demoMode") ? settingsMap.get("demoMode") === true : true,
+      demoMode,
       realtimeThreshold,
       lastCollectAt: typeof settingsMap.get("lastCollectAt") === "string" ? String(settingsMap.get("lastCollectAt")) : null,
       lastDigestAt: typeof settingsMap.get("lastDigestAt") === "string" ? String(settingsMap.get("lastDigestAt")) : null,

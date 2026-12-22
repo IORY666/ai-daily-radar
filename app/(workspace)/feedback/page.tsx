@@ -55,10 +55,19 @@ function computeMix(types: string[]): FeedbackRatio {
 
 export default async function FeedbackPage() {
   const user = await getCurrentUser();
+  const demoSetting = await prisma.appSetting.findUnique({
+    where: { key: "demoMode" },
+    select: { valueJson: true },
+  });
+  const demoMode = parseJson<boolean>(demoSetting?.valueJson, false) === true;
+
   const [preference, feedbacks, states] = await Promise.all([
     prisma.userPreference.findUnique({ where: { userId: user.id } }),
     prisma.feedback.findMany({
-      where: { userId: user.id },
+      where: {
+        userId: user.id,
+        OR: [{ contentItemId: null }, { contentItem: { isDemo: demoMode } }],
+      },
       orderBy: { createdAt: "desc" },
       take: 120,
       include: {
@@ -74,7 +83,7 @@ export default async function FeedbackPage() {
       },
     }),
     prisma.contentState.findMany({
-      where: { userId: user.id },
+      where: { userId: user.id, contentItem: { isDemo: demoMode } },
       orderBy: { updatedAt: "desc" },
       include: {
         contentItem: {
