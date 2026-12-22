@@ -8,6 +8,7 @@ import {
   computeDocsScore,
   computeHealthScore,
   computeUtilityScore,
+  deriveProjectBenefit,
   DEFAULT_PROJECT_CRITERIA,
   extractQuickStart,
   qualifyProject,
@@ -209,6 +210,7 @@ async function buildProjectContent(
   const oneLineDescription = truncate(chineseDescription, 180);
 
   const tags = mapRepoTopics(candidate.topics);
+  const benefit = ai?.project?.benefit?.trim() || deriveProjectBenefit({ topics: candidate.topics, description: chineseDescription });
   const quickStart = ai?.project?.quickStart?.length ? ai.project.quickStart.slice(0, 3) : extractQuickStart(readme);
   const docsScore = computeDocsScore(readme);
   const activityScore = computeActivityScore({ pushedAt: candidate.pushedAt, growth7d, stars: candidate.stars }, new Date());
@@ -235,7 +237,7 @@ async function buildProjectContent(
       title: ai?.title || `${repoFullName}：${shortDescription}`,
       originalTitle: originalDescription || repoFullName,
       oneLine: ai?.oneLine || oneLineDescription,
-      whyImportant: ai?.whyImportant || `实用性 ${utilityScore} 分、健康度 ${healthScore} 分；近期增长 ${growth7d} Star，适合用最小成本验证是否进入你的工作流。`,
+      whyImportant: ai?.whyImportant || benefit,
       impact: ai?.impact || "可能减少原型搭建、检索增强或模型调用的工程成本；实际效果取决于你的数据、部署环境和维护投入。",
       nextStep: ai?.nextStep || (quickStart[0]?.detail ?? "先阅读 README 的安装章节，再运行最小示例。"),
       summary: ai?.summary || `${chineseDescription}\n\n${translatedDescription ? "中文描述由机器翻译生成，原文与仓库内容请以 GitHub 为准；" : ""}筛选依据：${stars} Star${baselineEstablished ? `，7 日新增 ${growth7d}` : "，7 日增长基线建立中"}；最近提交 ${new Date(candidate.pushedAt ?? Date.now()).toLocaleDateString("zh-CN")}；许可证 ${candidate.license}。`,
@@ -273,6 +275,7 @@ async function buildProjectContent(
           archived: candidate.archived ?? false,
           topicsJson: JSON.stringify(candidate.topics ?? []),
           useCases: ai?.project?.useCases || translatedDescription || originalDescription || "请阅读 README 中的示例场景。",
+          benefit,
           audience: ai?.project?.audience || "希望把 AI 能力接入现有工作流的开发者与产品团队",
           quickStartJson: JSON.stringify(quickStart),
           prerequisites: ai?.project?.prerequisites || "需要准备 README 所列运行环境；如涉及模型 API、GPU 或第三方账号，请先确认成本与权限。",

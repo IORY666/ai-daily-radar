@@ -197,6 +197,7 @@ model ProjectProfile {
   archived       Boolean     @default(false)
   topicsJson     String      @default("[]")
   useCases       String
+  benefit        String      @default("")
   audience       String
   quickStartJson String      @default("[]")
   prerequisites  String

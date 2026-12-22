@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateGrowth,
   computeDocsScore,
+  deriveProjectBenefit,
   extractQuickStart,
   isKnownLicense,
   isLicensePermissive,
@@ -230,4 +231,12 @@ export SECRET=should-not-be-included
     expect(steps[0].title).toBe("打开官方 README");
     expect(steps[0].command).toBeUndefined();
   });
-});
+
+  it("derives a conservative benefit for retrieval, agent and memory projects", () => {
+    expect(deriveProjectBenefit({ topics: ["rag", "embedding"] })).toContain("检索与知识库");
+    expect(deriveProjectBenefit({ topics: ["agent", "workflow"] })).toContain("智能体工作流");
+    expect(deriveProjectBenefit({ topics: ["memory", "context"] })).toContain("跨会话");
+    expect(deriveProjectBenefit({ topics: ["unrelated"] })).toContain("真实任务");
+    expect(deriveProjectBenefit({ topics: ["agents", "rag"], description: "The agent engineering platform." })).toContain("智能体工作流");
+    expect(deriveProjectBenefit({ topics: ["ai-agents", "rag"], description: "RAGFlow is a Retrieval-Augmented Generation engine." })).toContain("检索与知识库");
+  });});

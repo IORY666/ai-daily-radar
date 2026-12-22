@@ -39,7 +39,7 @@ AI Pulse 采用单体 Next.js App Router 应用 + 可独立调用的 TypeScript 
 | `RawItem` | 单来源原始条目 | `url`、`canonicalUrl`、`titleNormalized`、`excerpt`、`publishedAt`、`rawMetaJson`、`clusterId` |
 | `StoryCluster` | 同一事件的聚合簇 | `canonicalTitle`、`sourceCount`、`firstSeenAt/lastSeenAt`、`confidence`、`status` |
 | `ContentItem` | 发布给用户的结构化卡片 | `type`、`oneLine`、`whyImportant`、`impact`、`nextStep`、`credibility`、`difficulty`、`tagsJson`、`detailsJson`、多维分数、审核状态 |
-| `ProjectProfile` | 项目类扩展画像 | 仓库、Stars、增长、语言、许可证、快速开始、前置条件、风险、文档/活跃/实用/健康分 |
+| `ProjectProfile` | 项目类扩展画像 | 仓库、Stars、增长、语言、许可证、快速开始、`benefit`（帮助/提效）、前置条件、风险、文档/活跃/实用/健康分 |
 | `ProjectSnapshot` | Star 历史快照 | `repoFullName + snapshotDate` 唯一、`stars`、`capturedAt` |
 | `DailyDigest` | 用户某日日报 | `digestDate`、标题、intro、一句话、行动、复盘题、预计阅读；`userId + digestDate` 唯一 |
 | `DigestItem` | 日报分区条目 | `section`（MUST_READ/EVENT/PROJECT/TIP）、`position`、`reason` |
@@ -77,7 +77,7 @@ AI Pulse 采用单体 Next.js App Router 应用 + 可独立调用的 TypeScript 
 | `lib/translate.ts` | 无 Key 的 MyMemory 项目描述翻译、分块、术语后处理与数据库缓存 |
 | `lib/pipeline/collect.ts` | 按 `fetchIntervalMinutes` 判断到期来源；网络采集 3 路有界并发；入库与 AI 处理顺序执行；实时推送触发、错误隔离与运行审计 |
 | `lib/pipeline/digest.ts` | 排序、配额选择、日报元信息（LLM/规则）、事务 upsert 与 DigestItem 重建 |
-| `lib/pipeline/push.ts` | 邮件/飞书/站内适配器、HTML 转义、签名链接、DND、防重、实时阈值 |
+| `lib/pipeline/push.ts` | 邮件/飞书/站内适配器、项目关键信息块（用途/提效/指标/试用/风险）、HTML 转义、签名链接、DND、防重、实时阈值 |
 | `lib/pipeline/demo.ts` | Demo tick：只记录模拟运行，不访问外网 |
 | `lib/actions.ts` | 用户行为与反馈的统一业务入口，负责状态、反馈事件、重算分数 |
 

@@ -5,6 +5,7 @@ import {
   ExternalLink,
   GitFork,
   Info,
+  Lightbulb,
   ListChecks,
   Scale,
   Star,
@@ -140,6 +141,11 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
       </div>
 
       <div className={styles.narrativeGrid}>
+        <article className={`${styles.narrativeCard} ${styles.benefitCard}`}>
+          <span className={styles.narrativeIcon} aria-hidden="true"><Lightbulb size={17} /></span>
+          <h3>有什么帮助 / 提效</h3>
+          <p>{project.benefit}</p>
+        </article>
         <article className={styles.narrativeCard}>
           <span className={styles.narrativeIcon} aria-hidden="true"><Target size={17} /></span>
           <h3>适合解决的问题与用例</h3>

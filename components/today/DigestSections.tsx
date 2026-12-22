@@ -484,7 +484,7 @@ function MustReadCard({
           <div className="mt-4 rounded-r-xl border-l-2 border-signal bg-signal-soft px-4 py-3.5">
             <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-signal-strong">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              为什么重要
+              {card.contentType === "PROJECT" ? "有什么帮助 / 提效" : "为什么重要"}
             </div>
             <p className="mt-1.5 break-words text-sm leading-7 text-ink-soft">{card.whyImportant}</p>
           </div>
@@ -648,7 +648,7 @@ function ProjectCard({
 }) {
   const titleId = `project-${card.id}-title`;
   const project = card.project;
-
+  const useCasesDetail = project && project.useCases.trim() && project.useCases.trim() !== card.oneLine.trim() ? project.useCases : null;
   return (
     <article
       aria-labelledby={titleId}
@@ -673,6 +673,18 @@ function ProjectCard({
         <p className="mt-2.5 break-words text-sm leading-7 text-ink-soft">{card.oneLine}</p>
 
         {project ? (
+          <div className="mt-3 rounded-xl border border-teal/25 bg-teal-soft px-3.5 py-3">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-teal-strong">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              有什么帮助 / 提效
+            </div>
+            <p className="mt-1.5 break-words text-xs leading-5 text-ink-soft" title={project.benefit}>
+              {project.benefit}
+            </p>
+          </div>
+        ) : null}
+
+        {project ? (
           <>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted">
               <span
@@ -682,9 +694,11 @@ function ProjectCard({
                 {project.repoFullName}
               </span>
             </div>
-            <p className="mt-2 line-clamp-2 break-words text-xs leading-5 text-muted" title={project.useCases}>
-              <span className="font-semibold text-ink-soft">适用场景</span> · {project.useCases}
-            </p>
+            {useCasesDetail ? (
+              <p className="mt-2 line-clamp-2 break-words text-xs leading-5 text-muted" title={useCasesDetail}>
+                <span className="font-semibold text-ink-soft">适用场景</span> · {useCasesDetail}
+              </p>
+            ) : null}
 
             <div className="mt-4 grid grid-cols-2 gap-2">
               <ProjectStat

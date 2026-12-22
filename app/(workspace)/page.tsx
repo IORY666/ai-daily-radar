@@ -235,6 +235,7 @@ export default async function TodayPage() {
                 quickStartCount: Array.isArray(quickStarts) ? quickStarts.length : 0,
                 risk: profile.risks,
                 useCases: profile.useCases,
+                benefit: profile.benefit || item.whyImportant,
                 audience: profile.audience,
                 healthScore: profile.healthScore,
               }

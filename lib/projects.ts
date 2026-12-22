@@ -211,3 +211,51 @@ export function extractQuickStart(readme = "") {
   });
   return steps.slice(0, 3);
 }
+
+const BENEFIT_RULES: Array<{ pattern: RegExp; benefit: string }> = [
+  {
+    pattern: /(token|cost|econom|pricing|billing|压缩上下文|成本)/i,
+    benefit: "重点是控制推理或调用成本，帮助团队发现可优化的上下文与调用环节；实际节省比例需要用真实任务量和账单验证。",
+  },
+  {
+    pattern: /(memory|long-term-memory|cross-session|persistent context|across sessions|会话记忆|长期记忆|持久性上下文)/i,
+    benefit: "帮助跨会话保留任务背景，减少重复粘贴上下文和重新解释需求的时间；上线前应评估记忆准确性、隐私边界与存储成本。",
+  },
+  {
+    pattern: /(rag|retrieval|embedding|vector|search|knowledge|crawl|scrape|knowledge graph|知识图谱|检索|向量|抓取)/i,
+    benefit: "可用于文档、代码或业务数据的检索与知识库流程，减少从零搭建索引、召回和重排原型的成本；是否提效需用自有数据验证召回质量与响应时间。",
+  },
+  {
+    pattern: /(multimodal|vision|image|video|audio|speech|ocr|多模态|图像|视频|语音)/i,
+    benefit: "可用于处理图像、视频、语音等多模态内容，减少部分人工整理、标注与转换步骤；上线前应评估质量、延迟和数据合规要求。",
+  },
+  {
+    pattern: /(security|penetration|pentest|vulnerability|audit|安全|渗透|漏洞|审计)/i,
+    benefit: "可用于安全测试、漏洞排查或审计流程，帮助减少重复检查与人工整理工作；必须在授权范围内使用，并人工复核结果，不能把自动化结果直接当作最终结论。",
+  },
+  {
+    pattern: /(coding|developer|code|debug|programming|cli|cursor|代码|编程|开发)/i,
+    benefit: "可用于开发辅助、代码理解或自动化操作，减少重复查询和手工步骤；实际提效幅度取决于代码库规模、接入方式与人工复核成本。",
+  },
+  {
+    pattern: /(agent|workflow|automation|mcp|tool|智能体|工作流|自动化)/i,
+    benefit: "可用于搭建或优化智能体工作流，减少上下文管理、工具调用和任务编排中的重复开发；建议先用一个真实任务比较人工耗时与成功率。",
+  },
+  {
+    pattern: /(llm|model|prompt|inference|模型|推理|提示词)/i,
+    benefit: "可用于模型、提示词或应用流程的实验与落地，缩短从方案到最小原型的时间；建议先用公开样例验证效果和运行成本。",
+  },
+];
+
+/** Produce a conservative, non-numeric benefit statement without inventing claims. */
+export function deriveProjectBenefit(input: { topics?: string[]; description?: string }) {
+  const description = input.description ?? "";
+  const topicText = (input.topics ?? []).join(" ");
+  let best: { benefit: string; score: number } | null = null;
+  for (const rule of BENEFIT_RULES) {
+    // Description matches carry the project's actual intent; topics break ties.
+    const score = (rule.pattern.test(description) ? 10 : 0) + (rule.pattern.test(topicText) ? 2 : 0);
+    if (score > 0 && (!best || score > best.score)) best = { benefit: rule.benefit, score };
+  }
+  return best?.benefit ?? "可用于快速验证项目说明中的能力，减少从零调研、拼装与试错的时间；实际提效幅度需用你的真实任务做一次最小试用后再判断。";
+}

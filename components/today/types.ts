@@ -47,6 +47,7 @@ export interface ProjectCardView extends BaseCardView {
     quickStartCount: number;
     risk: string;
     useCases: string;
+    benefit: string;
     audience: string;
     healthScore: number;
   } | null;

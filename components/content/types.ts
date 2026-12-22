@@ -39,6 +39,7 @@ export interface ProjectDetailData {
   pushedAtLabel: string;
   archived: boolean;
   useCases: string;
+  benefit: string;
   audience: string;
   prerequisites: string;
   risks: string;

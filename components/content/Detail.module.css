@@ -1403,6 +1403,17 @@
   background: var(--detail-surface-raised);
 }
 
+.narrativeCard.benefitCard {
+  grid-column: 1 / -1;
+  border-color: color-mix(in srgb, var(--detail-teal) 28%, var(--detail-line));
+  background: color-mix(in srgb, var(--detail-teal-soft) 58%, var(--detail-surface-raised));
+}
+
+.benefitCard .narrativeIcon {
+  background: var(--detail-teal-soft);
+  color: var(--detail-teal-strong);
+}
+
 .narrativeCard.riskCard {
   border-color: color-mix(in srgb, var(--detail-coral) 23%, var(--detail-line));
   background: color-mix(in srgb, var(--detail-coral-soft) 46%, var(--detail-surface-raised));

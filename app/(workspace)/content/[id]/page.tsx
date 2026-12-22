@@ -329,6 +329,7 @@ export default async function ContentDetailPage({ params }: DetailPageProps) {
         pushedAtLabel: project.pushedAt ? formatFullDate(project.pushedAt, timeZone) : "",
         archived: project.archived,
         useCases: project.useCases,
+        benefit: project.benefit || content.whyImportant,
         audience: project.audience,
         prerequisites: project.prerequisites,
         risks: project.risks,

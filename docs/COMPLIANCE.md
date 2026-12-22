@@ -25,7 +25,7 @@
 4. **待确认不自动进日报**：`status=PENDING` 的内容不会进入 `generateDigestForUser`；需管理员在 `/admin` 修正/通过。
 5. **真实模式隔离**：关闭 Demo Mode 后，日报只选 `isDemo=false` 的已发布内容；示例内容不会混入真实简报。
 6. **保留编辑记录**：`editorNote`、`reviewNote`、`aiModel`、`aiGeneratedAt` 与来源列表随内容保存，便于审计。
-7. **机器翻译披露**：项目中文标题/一句话由 MyMemory 机器翻译生成并缓存，`aiModel` 记为 `rule-based+mt`，原始英文描述保留在“原始描述”中；机器翻译可能失真，关键结论必须回链 GitHub 原文核对。
+7. **机器翻译披露**：项目中文标题/一句话由 MyMemory 机器翻译生成并缓存，`aiModel` 记为 `rule-based+mt`，原始英文描述保留在“原始描述”中；机器翻译可能失真；`benefit` 由项目 topics 与描述按保守规则生成，不虚构性能数字或提效比例，关键结论必须回链 GitHub 原文核对。
 
 ## 3. 项目推荐合规
 

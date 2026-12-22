@@ -19,6 +19,7 @@ export interface LlmEnrichment {
   reviewNote?: string;
   project?: {
     useCases: string;
+    benefit?: string;
     audience: string;
     prerequisites: string;
     risks: string;
@@ -107,7 +108,7 @@ const SYSTEM_PROMPT = `你是「AI 每日雷达」的中文技术编辑。你只
 2. 用克制、清晰、非营销号中文；一句话说明发生了什么，不要重复标题。
 3. 输出严格 JSON，不要 Markdown。
 4. 字段必须完整：title, oneLine, whyImportant, impact, nextStep, summary, tags(2-4个), difficulty(BEGINNER|INTERMEDIATE|ADVANCED), readingMinutes(3-15), credibility(CONFIRMED|CREDIBLE|UNCONFIRMED|OPINION), impactScore(0-100), utilityScore(0-100), completenessScore(0-100), shouldPublish(boolean), reviewNote(可选)。
-5. 技术项目额外输出 project: {useCases, audience, prerequisites, risks, quickStart:[{title,detail,command?}]}；命令只能来自 README 原文，不确定就不要写 command。
+5. 技术项目额外输出 project: {useCases, benefit, audience, prerequisites, risks, quickStart:[{title,detail,command?}]}；benefit 用一句话说明对用户的具体帮助或提效点，不能只写评分；命令只能来自 README 原文，不确定就不要写 command。
 6. 技巧类额外输出 tip: {scenario, steps[], promptExample, expectedOutcome, pitfalls[], practice}，必须能在 5-15 分钟内尝试。`;
 
 export async function enrichWithLlm(input: {
