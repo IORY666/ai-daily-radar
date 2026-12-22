@@ -91,6 +91,7 @@ npm run dev
 | `npm run db:seed` | 重置并载入 Demo 数据 |
 | `npm run db:reset` | `db push --force-reset` + seed |
 | `npm run demo:once` | 运行一次 Demo 采集 tick（不访问外网） |
+| `npm run translations:backfill` | 用翻译缓存批量回填已有英文项目的中文描述 |
 | `npm run pipeline:collect` | 运行真实采集（需先关闭 Demo Mode） |
 | `npm run pipeline:digest -- --force` | 强制重建当日日报 |
 | `npm run pipeline:push -- --latest` | 投递最近一份日报（受去重键保护） |
@@ -136,7 +137,7 @@ docs/                                    调研、架构、运维、合规
 
 完整字段见 [prisma/schema.prisma](prisma/schema.prisma) 与 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。核心模型：
 
-`User`、`UserPreference`、`Source`、`SourceRun`、`RawItem`、`StoryCluster`、`ContentItem`、`ProjectProfile`、`ProjectSnapshot`、`DailyDigest`、`DigestItem`、`ContentState`、`Feedback`、`PushRecord`、`IntegrationConfig`、`AppSetting`。
+`User`、`UserPreference`、`Source`、`SourceRun`、`RawItem`、`StoryCluster`、`ContentItem`、`ProjectProfile`、`ProjectSnapshot`、`DailyDigest`、`DigestItem`、`ContentState`、`Feedback`、`PushRecord`、`IntegrationConfig`、`AppSetting`、`TranslationCache`。
 
 关键设计：
 
@@ -201,6 +202,7 @@ docs/                                    调研、架构、运维、合规
 - 系统提示强制“只基于给定标题、短摘要、元数据”，不得编造事实/数字/链接/论文结论；证据不足必须标记 `UNCONFIRMED`/`OPINION`。
 - 输出：标题、一句话、为什么重要、影响、下一步、摘要、标签、难度、阅读时间、可信度、三项分数、项目/技巧扩展字段。
 - 无 Key 或模型失败：显示规则摘要并进入后台“待确认”，不冒充 AI 解读。
+- 项目描述在无 LLM 时使用 MyMemory 公共翻译自动转为中文，结果写入 `TranslationCache` 持久缓存；原始英文描述保留在详情页“原始描述”中，界面标注机器翻译来源。
 - 日报元信息（今日一句话、行动、复盘题）也能由 LLM 生成；无 LLM 时使用可解释的规则兜底。
 
 ### 6.4 排序与反馈

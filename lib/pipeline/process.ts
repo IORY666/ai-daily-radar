@@ -22,7 +22,8 @@ import {
   topicMatchScore,
   type FeedbackSignal,
 } from "@/lib/ranking";
-import { getDateKey, parseJson } from "@/lib/utils";
+import { getDateKey, parseJson, truncate } from "@/lib/utils";
+import { translateToChinese } from "@/lib/translate";
 import { isDemoMode } from "@/lib/settings";
 import type { CollectedItem } from "@/lib/collectors/types";
 
@@ -201,6 +202,12 @@ async function buildProjectContent(
     console.error("LLM project enrichment failed:", error instanceof Error ? error.message : "unknown");
   }
 
+  const originalDescription = candidate.description?.trim() || "";
+  const translatedDescription = !ai && originalDescription ? await translateToChinese(originalDescription, { maxChars: 400 }) : null;
+  const chineseDescription = translatedDescription || originalDescription || "一个值得动手试用的开源 AI 项目";
+  const shortDescription = truncate(chineseDescription, 72);
+  const oneLineDescription = truncate(chineseDescription, 180);
+
   const tags = mapRepoTopics(candidate.topics);
   const quickStart = ai?.project?.quickStart?.length ? ai.project.quickStart.slice(0, 3) : extractQuickStart(readme);
   const docsScore = computeDocsScore(readme);
@@ -225,13 +232,13 @@ async function buildProjectContent(
     data: {
       clusterId: cluster.id,
       type: "PROJECT",
-      title: ai?.title || `${repoFullName}：${(candidate.description || "值得试用的开源 AI 项目").slice(0, 56)}`,
-      originalTitle: candidate.description ?? repoFullName,
-      oneLine: ai?.oneLine || (candidate.description || "一个值得动手试用的开源 AI 项目").slice(0, 180),
+      title: ai?.title || `${repoFullName}：${shortDescription}`,
+      originalTitle: originalDescription || repoFullName,
+      oneLine: ai?.oneLine || oneLineDescription,
       whyImportant: ai?.whyImportant || `实用性 ${utilityScore} 分、健康度 ${healthScore} 分；近期增长 ${growth7d} Star，适合用最小成本验证是否进入你的工作流。`,
       impact: ai?.impact || "可能减少原型搭建、检索增强或模型调用的工程成本；实际效果取决于你的数据、部署环境和维护投入。",
       nextStep: ai?.nextStep || (quickStart[0]?.detail ?? "先阅读 README 的安装章节，再运行最小示例。"),
-      summary: ai?.summary || `${candidate.description || "该项目暂无完整描述。"}\n\n筛选依据：${stars} Star${baselineEstablished ? `，7 日新增 ${growth7d}` : "，7 日增长基线建立中"}；最近提交 ${new Date(candidate.pushedAt ?? Date.now()).toLocaleDateString("zh-CN")}；许可证 ${candidate.license}。`,
+      summary: ai?.summary || `${chineseDescription}\n\n${translatedDescription ? "中文描述由机器翻译生成，原文与仓库内容请以 GitHub 为准；" : ""}筛选依据：${stars} Star${baselineEstablished ? `，7 日新增 ${growth7d}` : "，7 日增长基线建立中"}；最近提交 ${new Date(candidate.pushedAt ?? Date.now()).toLocaleDateString("zh-CN")}；许可证 ${candidate.license}。`,
       sourceName: primary.source.name,
       sourceUrl: candidate.repoUrl,
       sourceNamesJson: JSON.stringify(base.sourceNames),
@@ -248,7 +255,7 @@ async function buildProjectContent(
       freshnessScore: freshness,
       baseScore: finalBase,
       finalScore: finalBase,
-      aiModel: ai ? (await getLlmModelName()) : "rule-based",
+      aiModel: ai ? (await getLlmModelName()) : translatedDescription ? "rule-based+mt" : "rule-based",
       aiGeneratedAt: ai ? new Date() : null,
       needsReview,
       reviewNote: needsReview ? "首次采集，7 日 Star 增长基线已建立但仍需满 7 天才能计算。" : ai?.reviewNote ?? null,
@@ -265,7 +272,7 @@ async function buildProjectContent(
           repoCreatedAt: candidate.repoCreatedAt ? new Date(candidate.repoCreatedAt) : null,
           archived: candidate.archived ?? false,
           topicsJson: JSON.stringify(candidate.topics ?? []),
-          useCases: ai?.project?.useCases || candidate.description || "请阅读 README 中的示例场景。",
+          useCases: ai?.project?.useCases || translatedDescription || originalDescription || "请阅读 README 中的示例场景。",
           audience: ai?.project?.audience || "希望把 AI 能力接入现有工作流的开发者与产品团队",
           quickStartJson: JSON.stringify(quickStart),
           prerequisites: ai?.project?.prerequisites || "需要准备 README 所列运行环境；如涉及模型 API、GPU 或第三方账号，请先确认成本与权限。",

@@ -344,3 +344,15 @@ model AppSetting {
   valueJson  String
   updatedAt  DateTime @updatedAt
 }
+model TranslationCache {
+  id             String   @id @default(cuid())
+  cacheKey       String   @unique
+  provider       String   @default("mymemory")
+  sourceLang     String   @default("en")
+  targetLang     String   @default("zh-CN")
+  sourceText     String
+  translatedText String
+  createdAt      DateTime @default(now())
+
+  @@index([provider, createdAt])
+}

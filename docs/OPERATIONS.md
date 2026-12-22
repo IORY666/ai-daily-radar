@@ -14,6 +14,8 @@
 | `GITHUB_TOKEN` | 否 | 不配置也可用匿名 Search API，但配额更低；设置页优先 |
 | `RESEND_API_KEY` / `RESEND_FROM` | 否 | 真实邮件投递；设置页优先 |
 | `FEISHU_WEBHOOK_URL` | 否 | 默认飞书机器人 Webhook；设置页（按用户）优先 |
+| `TRANSLATION_ENABLED` | 否 | 默认 `true`；无 LLM 时用 MyMemory 翻译项目描述，设为 `false` 可关闭 |
+| `MYMEMORY_EMAIL` | 否 | 可选，用于提高 MyMemory 公共接口每日配额 |
 
 优先级：**设置页加密配置 > 环境变量**。设置页未填写的字段在保存时保留原值；GET 不返回明文，只返回 `configured/source/hint`。
 

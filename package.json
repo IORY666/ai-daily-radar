@@ -19,7 +19,8 @@
     "pipeline:collect": "tsx scripts/run-pipeline.ts collect",
     "pipeline:digest": "tsx scripts/run-pipeline.ts digest",
     "pipeline:push": "tsx scripts/run-pipeline.ts push",
-    "pipeline:all": "tsx scripts/run-pipeline.ts all"
+    "pipeline:all": "tsx scripts/run-pipeline.ts all",
+    "translations:backfill": "tsx scripts/backfill-translations.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",

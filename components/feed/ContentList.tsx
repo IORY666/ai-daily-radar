@@ -193,7 +193,7 @@ export default function ContentList({ items }: ContentListProps) {
                 <h3 className={styles.cardTitle}>
                   <Link href={`/content/${item.id}`}>{item.title}</Link>
                 </h3>
-                {item.originalTitle ? <p className={styles.originalTitle}>{item.originalTitle}</p> : null}
+                {item.originalTitle ? <p className={styles.originalTitle}>原始描述：{item.originalTitle}</p> : null}
                 <p className={styles.oneLine}>{item.oneLine}</p>
 
                 <div className={styles.whyBox}>

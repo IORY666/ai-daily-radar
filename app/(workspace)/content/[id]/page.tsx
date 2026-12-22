@@ -438,7 +438,7 @@ export default async function ContentDetailPage({ params }: DetailPageProps) {
 
           <h1 className={detailStyles.heroTitle}>{content.title}</h1>
           {content.originalTitle && content.originalTitle.trim() !== content.title.trim() ? (
-            <p className={detailStyles.originalTitle}>{content.originalTitle}</p>
+            <p className={detailStyles.originalTitle}>原始描述：{content.originalTitle}</p>
           ) : null}
           <p className={detailStyles.oneLine}>{content.oneLine}</p>
 
