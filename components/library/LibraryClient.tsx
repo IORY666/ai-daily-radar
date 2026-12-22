@@ -688,7 +688,7 @@ export default function LibraryClient({ initial }: LibraryClientProps) {
                       <Link href={`/content/${item.id}`}>{item.title}</Link>
                     </h3>
                     {item.originalTitle && item.originalTitle.trim() !== item.title.trim() ? (
-                      <p className={styles.originalTitle}>{item.originalTitle}</p>
+                      <p className={styles.originalTitle}>原始描述：{item.originalTitle}</p>
                     ) : null}
                     <p className={styles.oneLine}>{item.oneLine}</p>
 
@@ -697,7 +697,7 @@ export default function LibraryClient({ initial }: LibraryClientProps) {
                         <Lightbulb size={15} />
                       </span>
                       <div>
-                        <strong>为什么值得留下</strong>
+                        <strong>{item.contentType === "PROJECT" ? "有什么帮助 / 提效" : "为什么值得留下"}</strong>
                         <p>{truncate(item.whyImportant, 148)}</p>
                       </div>
                     </div>

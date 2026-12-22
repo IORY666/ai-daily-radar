@@ -210,7 +210,8 @@ async function buildProjectContent(
   const oneLineDescription = truncate(chineseDescription, 180);
 
   const tags = mapRepoTopics(candidate.topics);
-  const benefit = ai?.project?.benefit?.trim() || deriveProjectBenefit({ topics: candidate.topics, description: chineseDescription });
+  const llmBenefit = typeof ai?.project?.benefit === "string" ? ai.project.benefit.trim().slice(0, 400) : "";
+  const benefit = llmBenefit || deriveProjectBenefit({ topics: candidate.topics, description: chineseDescription });
   const quickStart = ai?.project?.quickStart?.length ? ai.project.quickStart.slice(0, 3) : extractQuickStart(readme);
   const docsScore = computeDocsScore(readme);
   const activityScore = computeActivityScore({ pushedAt: candidate.pushedAt, growth7d, stars: candidate.stars }, new Date());

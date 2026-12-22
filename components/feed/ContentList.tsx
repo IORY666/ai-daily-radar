@@ -199,7 +199,7 @@ export default function ContentList({ items }: ContentListProps) {
                 <div className={styles.whyBox}>
                   <span className={styles.whyLabel}>
                     <Lightbulb size={14} aria-hidden="true" />
-                    为什么重要
+                    {isProject ? "有什么帮助 / 提效" : "为什么重要"}
                   </span>
                   <p>{truncate(item.whyImportant, 132)}</p>
                 </div>
