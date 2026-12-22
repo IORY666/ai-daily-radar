@@ -1,0 +1,346 @@
+// AI 每日雷达 / AI Pulse
+// 本地 Demo 使用 SQLite；生产部署可切换 PostgreSQL（见 prisma/postgresql/schema.prisma）。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String              @id @default(cuid())
+  name          String
+  email         String              @unique
+  role          String              @default("USER")
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  preference    UserPreference?
+  states        ContentState[]
+  feedbacks     Feedback[]
+  digests       DailyDigest[]
+  pushRecords   PushRecord[]
+}
+
+model UserPreference {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  topicsJson         String   @default("[]")
+  level              String   @default("INTERMEDIATE")
+  typeRatiosJson     String   @default("{\"EVENT\":0.4,\"PROJECT\":0.35,\"TIP\":0.25}")
+  readingMinutes     Int      @default(15)
+  timezone           String   @default("Asia/Shanghai")
+  digestTime         String   @default("09:00")
+  frequency          String   @default("DAILY")
+  deliveryMode       String   @default("DIGEST")
+  channelsJson       String   @default("[\"inapp\"]")
+  email              String?
+  dndStart           String?
+  dndEnd             String?
+  paused             Boolean  @default(false)
+  explainDepth       String   @default("BALANCED")
+  lessNews           Boolean  @default(false)
+  onboardingComplete Boolean  @default(false)
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Source {
+  id                   String      @id @default(cuid())
+  name                 String
+  slug                 String      @unique
+  type                 String
+  endpoint             String
+  category             String
+  trustWeight          Float       @default(0.7)
+  enabled              Boolean     @default(true)
+  fetchIntervalMinutes Int         @default(120)
+  isOfficial           Boolean     @default(false)
+  isDemo               Boolean     @default(false)
+  configJson           String      @default("{}")
+  notes                String?
+  lastFetchedAt        DateTime?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  rawItems             RawItem[]
+  runs                 SourceRun[]
+}
+
+model SourceRun {
+  id         String    @id @default(cuid())
+  sourceId   String
+  status     String    @default("RUNNING")
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  fetched    Int       @default(0)
+  created    Int       @default(0)
+  clustered  Int       @default(0)
+  skipped    Int       @default(0)
+  error      String?
+  metaJson   String    @default("{}")
+  source     Source    @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([sourceId, startedAt])
+}
+
+model RawItem {
+  id               String        @id @default(cuid())
+  sourceId         String
+  externalId       String
+  url              String
+  canonicalUrl     String
+  title            String
+  titleNormalized  String
+  excerpt          String        @default("")
+  author           String?
+  publishedAt      DateTime
+  fetchedAt        DateTime      @default(now())
+  language         String        @default("en")
+  contentHash      String
+  rawMetaJson      String        @default("{}")
+  isDemo           Boolean       @default(false)
+  clusterId        String?
+  source           Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  cluster          StoryCluster? @relation(fields: [clusterId], references: [id], onDelete: SetNull)
+
+  @@unique([sourceId, externalId])
+  @@index([canonicalUrl])
+  @@index([clusterId])
+  @@index([publishedAt])
+}
+
+model StoryCluster {
+  id             String       @id @default(cuid())
+  canonicalTitle String
+  normalizedKey  String
+  canonicalUrl   String
+  sourceCount    Int          @default(1)
+  firstSeenAt    DateTime     @default(now())
+  lastSeenAt     DateTime     @default(now())
+  confidence     String       @default("CREDIBLE")
+  status         String       @default("ACTIVE")
+  mergedIntoId   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  rawItems       RawItem[]
+  contentItem    ContentItem?
+
+  @@index([lastSeenAt])
+  @@index([status])
+}
+
+model ContentItem {
+  id                String          @id @default(cuid())
+  clusterId         String          @unique
+  type              String
+  title             String
+  originalTitle     String?
+  oneLine           String
+  whyImportant      String
+  impact            String
+  nextStep          String
+  summary           String
+  sourceName        String
+  sourceUrl         String
+  sourceNamesJson   String          @default("[]")
+  publishedAt       DateTime
+  credibility       String          @default("CREDIBLE")
+  difficulty        String          @default("INTERMEDIATE")
+  readingMinutes    Int             @default(5)
+  tagsJson          String          @default("[]")
+  detailsJson       String          @default("{}")
+  impactScore       Int             @default(60)
+  utilityScore      Int             @default(60)
+  trustScore        Int             @default(60)
+  completenessScore Int             @default(60)
+  freshnessScore    Int             @default(80)
+  feedbackScore     Float           @default(0)
+  baseScore         Float           @default(0)
+  finalScore        Float           @default(0)
+  aiModel           String?
+  aiGeneratedAt     DateTime?
+  isDemo            Boolean         @default(false)
+  status            String          @default("PUBLISHED")
+  pinned            Boolean         @default(false)
+  hidden            Boolean         @default(false)
+  needsReview       Boolean         @default(false)
+  reviewNote        String?
+  editorNote        String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  cluster           StoryCluster    @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+  projectProfile    ProjectProfile?
+  digestItems       DigestItem[]
+  states            ContentState[]
+  feedbacks         Feedback[]
+  pushRecords       PushRecord[]
+
+  @@index([type, status])
+  @@index([publishedAt])
+  @@index([finalScore])
+}
+
+model ProjectProfile {
+  id             String      @id @default(cuid())
+  contentItemId  String      @unique
+  repoFullName   String
+  repoUrl        String
+  stars          Int         @default(0)
+  growth7d       Int         @default(0)
+  forks          Int         @default(0)
+  language       String?
+  license        String      @default("NOASSERTION")
+  pushedAt       DateTime?
+  repoCreatedAt  DateTime?
+  archived       Boolean     @default(false)
+  topicsJson     String      @default("[]")
+  useCases       String
+  audience       String
+  quickStartJson String      @default("[]")
+  prerequisites  String
+  risks          String
+  docsScore      Int         @default(0)
+  activityScore  Int         @default(0)
+  utilityScore   Int         @default(0)
+  healthScore    Int         @default(0)
+  rankScore      Float       @default(0)
+  readmeLength   Int         @default(0)
+  hasExamples    Boolean     @default(false)
+  hasInstall     Boolean     @default(false)
+  hasLicense     Boolean     @default(false)
+  capturedAt     DateTime    @default(now())
+  contentItem    ContentItem  @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+
+  @@index([rankScore])
+  @@index([repoFullName])
+}
+
+model ProjectSnapshot {
+  id           String   @id @default(cuid())
+  repoFullName String
+  snapshotDate String
+  stars        Int
+  capturedAt   DateTime @default(now())
+
+  @@unique([repoFullName, snapshotDate])
+  @@index([repoFullName, capturedAt])
+}
+
+model DailyDigest {
+  id                String       @id @default(cuid())
+  userId            String
+  digestDate        String
+  timezone          String       @default("Asia/Shanghai")
+  title             String
+  intro             String
+  oneLine           String
+  actionTitle       String
+  actionStepsJson   String       @default("[]")
+  actionMinutes     Int          @default(8)
+  reviewQuestion    String
+  estimatedMinutes  Int          @default(15)
+  generatedAt       DateTime     @default(now())
+  isDemo            Boolean      @default(false)
+  status            String       @default("PUBLISHED")
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items             DigestItem[]
+  pushRecords       PushRecord[]
+
+  @@unique([userId, digestDate])
+  @@index([digestDate])
+}
+
+model DigestItem {
+  id            String      @id @default(cuid())
+  digestId      String
+  contentItemId String
+  section       String
+  position      Int         @default(0)
+  reason        String      @default("")
+  digest        DailyDigest @relation(fields: [digestId], references: [id], onDelete: Cascade)
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+
+  @@unique([digestId, contentItemId])
+  @@index([digestId, section, position])
+}
+
+model ContentState {
+  id            String      @id @default(cuid())
+  userId        String
+  contentItemId String
+  read          Boolean     @default(false)
+  saved         Boolean     @default(false)
+  readLater     Boolean     @default(false)
+  hidden        Boolean     @default(false)
+  savedCategory String?
+  readProgress  Int         @default(0)
+  updatedAt     DateTime    @updatedAt
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentItemId])
+  @@index([userId, saved])
+  @@index([userId, readLater])
+}
+
+model Feedback {
+  id            String       @id @default(cuid())
+  userId        String
+  contentItemId String?
+  type          String
+  value         Float        @default(0)
+  note          String?
+  contextJson   String       @default("{}")
+  createdAt     DateTime     @default(now())
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentItem   ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([contentItemId])
+}
+
+model PushRecord {
+  id              String       @id @default(cuid())
+  userId          String
+  digestId        String?
+  contentItemId   String?
+  channel         String
+  kind            String
+  status          String
+  dedupeKey       String       @unique
+  recipientMasked String?
+  providerId      String?
+  error           String?
+  sentAt          DateTime?
+  createdAt       DateTime     @default(now())
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  digest          DailyDigest? @relation(fields: [digestId], references: [id], onDelete: SetNull)
+  contentItem     ContentItem? @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model IntegrationConfig {
+  id            String    @id @default(cuid())
+  ownerId       String    @default("system")
+  provider      String
+  encryptedJson String
+  maskedHint    String    @default("")
+  enabled       Boolean   @default(true)
+  lastTestedAt  DateTime?
+  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime  @default(now())
+
+  @@unique([ownerId, provider])
+}
+
+model AppSetting {
+  key        String   @id
+  valueJson  String
+  updatedAt  DateTime @updatedAt
+}

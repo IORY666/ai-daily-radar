@@ -1,0 +1,89 @@
+import { contentHash, normalizeUrl } from "@/lib/dedupe";
+import { fetchWithTimeout, type CollectedItem, type CollectResult } from "@/lib/collectors/types";
+import { getIntegration } from "@/lib/settings";
+
+interface GithubRepo {
+  id: number;
+  full_name: string;
+  html_url: string;
+  description: string | null;
+  stargazers_count: number;
+  forks_count: number;
+  language: string | null;
+  pushed_at: string;
+  created_at: string;
+  archived: boolean;
+  topics?: string[];
+  license?: { spdx_id?: string | null; name?: string | null } | null;
+  default_branch?: string;
+  open_issues_count?: number;
+  homepage?: string | null;
+  size?: number;
+}
+
+interface GithubSearchResponse {
+  items?: GithubRepo[];
+  total_count?: number;
+}
+
+export async function collectGithub(endpoint: string, options: { maxItems?: number; sort?: string } = {}): Promise<CollectResult> {
+  const integration = await getIntegration("GITHUB");
+  const token = integration.token;
+  const headers: Record<string, string> = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const maxItems = Math.min(options.maxItems ?? 8, 10);
+  const query = endpoint.trim();
+  const sort = options.sort === "created" ? "created" : "stars";
+  const searchUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=${sort}&order=desc&per_page=${maxItems}`;
+  const response = await fetchWithTimeout(searchUrl, { headers });
+  if (!response.ok) {
+    if (response.status === 403 || response.status === 429) throw new Error("GitHub API 配额受限，请配置 GitHub Token 或稍后重试");
+    throw new Error(`GitHub Search HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as GithubSearchResponse;
+  const items: CollectedItem[] = [];
+  for (const repo of (data.items ?? []).slice(0, maxItems)) {
+    let readme = "";
+    try {
+      const branch = repo.default_branch || "main";
+      const rawUrl = `https://raw.githubusercontent.com/${repo.full_name}/${encodeURIComponent(branch)}/README.md`;
+      const readmeResponse = await fetchWithTimeout(rawUrl, { headers: { Accept: "text/plain" } }, 10_000);
+      if (readmeResponse.ok) readme = (await readmeResponse.text()).slice(0, 16_000);
+    } catch {
+      readme = "";
+    }
+    const title = `${repo.full_name} · ${repo.description || "GitHub 高星项目"}`.slice(0, 240);
+    const excerpt = `${repo.description ?? "暂无描述"} · ${repo.stargazers_count} stars · ${repo.language ?? "Unknown"} · ${repo.license?.spdx_id ?? "NOASSERTION"}`;
+    items.push({
+      externalId: `gh-${repo.id}`,
+      title,
+      url: repo.html_url,
+      excerpt,
+      author: repo.full_name.split("/")[0],
+      publishedAt: new Date(repo.pushed_at),
+      language: "en",
+      rawMeta: {
+        kind: "github",
+        repoFullName: repo.full_name,
+        repoUrl: repo.html_url,
+        description: repo.description,
+        stars: repo.stargazers_count,
+        forks: repo.forks_count,
+        language: repo.language,
+        license: repo.license?.spdx_id ?? "NOASSERTION",
+        pushedAt: repo.pushed_at,
+        repoCreatedAt: repo.created_at,
+        archived: repo.archived,
+        topics: repo.topics ?? [],
+        openIssues: repo.open_issues_count ?? 0,
+        readmeExcerpt: readme,
+        contentHash: contentHash(title, repo.html_url),
+      },
+    });
+  }
+  return { items, notes: `GitHub Search total ${data.total_count ?? 0}; collected ${items.length}` };
+}
+
+export function isGithubSearchEndpoint(endpoint: string) {
+  return normalizeUrl(endpoint).length > 0;
+}

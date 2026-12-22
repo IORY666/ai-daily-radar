@@ -1,0 +1,50 @@
+{
+  "name": "ai-daily-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 每日雷达 / AI Pulse — 采集、去重、筛选、中文解读、日报与个性化推送平台",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
+    "demo:once": "tsx scripts/run-pipeline.ts collect --demo",
+    "pipeline:collect": "tsx scripts/run-pipeline.ts collect",
+    "pipeline:digest": "tsx scripts/run-pipeline.ts digest",
+    "pipeline:push": "tsx scripts/run-pipeline.ts push",
+    "pipeline:all": "tsx scripts/run-pipeline.ts all"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rss-parser": "3.13.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "dotenv": "^17.2.3",
+    "prisma": "6.19.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
