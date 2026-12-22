@@ -1,0 +1,588 @@
+.stack {
+  --ip-ink: var(--ink, #14212b);
+  --ip-muted: var(--muted, #68757a);
+  --ip-subtle: var(--muted-2, #879297);
+  --ip-surface: var(--surface, #fffdf8);
+  --ip-surface-2: var(--surface-2, #f3eee3);
+  --ip-field: var(--field, #fffefa);
+  --ip-line: var(--line, rgba(20, 33, 43, 0.14));
+  --ip-line-strong: var(--line-strong, rgba(20, 33, 43, 0.25));
+  --ip-coral: var(--coral, #ff5c35);
+  --ip-coral-soft: var(--coral-soft, rgba(255, 92, 53, 0.11));
+  --ip-teal: var(--teal, #2f6b73);
+  --ip-teal-soft: var(--teal-soft, rgba(47, 107, 115, 0.11));
+  --ip-success: var(--success, #26705b);
+  --ip-success-soft: var(--success-soft, rgba(38, 112, 91, 0.12));
+  --ip-danger: var(--danger, #b93f2a);
+  --ip-danger-soft: var(--danger-soft, rgba(185, 63, 42, 0.1));
+  --ip-shadow: var(--shadow-soft, 0 10px 28px rgba(20, 33, 43, 0.055));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: var(--ip-ink);
+}
+
+.securityNote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 18px;
+  border: 1px solid color-mix(in srgb, var(--ip-teal) 26%, var(--ip-line));
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 88% 10%, var(--ip-teal-soft), transparent 38%),
+    var(--ip-surface);
+  box-shadow: var(--ip-shadow);
+}
+
+.securityIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fffdf8;
+  background: var(--ip-teal);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--ip-teal) 26%, transparent);
+}
+
+.securityNote strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+.securityNote p {
+  margin: 0;
+  color: var(--ip-muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.securityStamp {
+  color: var(--ip-teal);
+  opacity: 0.28;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--ip-line);
+  border-radius: 17px;
+  background: var(--ip-surface);
+  box-shadow: var(--ip-shadow);
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ip-teal), color-mix(in srgb, var(--ip-teal) 25%, transparent) 64%, transparent);
+  content: "";
+}
+
+.card:nth-child(2)::before,
+.card:nth-child(4)::before {
+  background: linear-gradient(90deg, var(--ip-coral), color-mix(in srgb, var(--ip-coral) 25%, transparent) 64%, transparent);
+}
+
+.card:hover {
+  border-color: var(--ip-line-strong);
+  box-shadow: 0 14px 34px rgba(20, 33, 43, 0.075);
+  transform: translateY(-1px);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.providerHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.providerIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border: 1px solid color-mix(in srgb, var(--ip-teal) 24%, var(--ip-line));
+  border-radius: 11px;
+  color: var(--ip-teal);
+  background: var(--ip-teal-soft);
+}
+
+.titleLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.titleLine h3 {
+  margin: 0;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.tag {
+  padding: 2px 7px;
+  border: 1px solid var(--ip-line);
+  border-radius: 999px;
+  color: var(--ip-muted);
+  background: var(--ip-surface-2);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.providerHeading p {
+  max-width: 42ch;
+  margin: 4px 0 0;
+  color: var(--ip-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.statusGroup {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.statusOn,
+.statusOff {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.statusOn {
+  color: var(--ip-success);
+  background: var(--ip-success-soft);
+}
+
+.statusOff {
+  color: var(--ip-muted);
+  background: var(--ip-surface-2);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.statusOn .statusDot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ip-success) 14%, transparent);
+}
+
+.sourceBadge {
+  color: var(--ip-subtle);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.hintRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px dashed var(--ip-line);
+  border-radius: 9px;
+  color: var(--ip-muted);
+  background: color-mix(in srgb, var(--ip-surface-2) 65%, transparent);
+  font-size: 11px;
+}
+
+.hintRow code {
+  overflow: hidden;
+  max-width: 70%;
+  color: var(--ip-ink);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fullField {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field > span {
+  color: var(--ip-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.field small,
+.formHint {
+  margin: 0;
+  color: var(--ip-subtle);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.input {
+  width: 100%;
+  min-height: 41px;
+  padding: 9px 11px;
+  border: 1px solid var(--ip-line-strong);
+  border-radius: 10px;
+  outline: none;
+  color: var(--ip-ink);
+  background: var(--ip-field);
+  font: inherit;
+  font-size: 12.5px;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.input::placeholder {
+  color: var(--ip-subtle);
+  opacity: 0.85;
+}
+
+.input:focus {
+  border-color: var(--ip-teal);
+  box-shadow: 0 0 0 3px var(--ip-teal-soft);
+}
+
+.inlineMessage {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.messageSuccess {
+  border-color: color-mix(in srgb, var(--ip-success) 24%, transparent);
+  color: var(--ip-success);
+  background: var(--ip-success-soft);
+}
+
+.messageError {
+  border-color: color-mix(in srgb, var(--ip-danger) 24%, transparent);
+  color: var(--ip-danger);
+  background: var(--ip-danger-soft);
+}
+
+.messageInfo {
+  border-color: color-mix(in srgb, var(--ip-teal) 22%, transparent);
+  color: var(--ip-teal);
+  background: var(--ip-teal-soft);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid var(--ip-line);
+}
+
+.primaryActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.confirmClear {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--ip-danger);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.dangerButton,
+.textButton,
+.secondaryButton,
+.saveButton,
+.confirmButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 35px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 720;
+  line-height: 1;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.dangerButton {
+  border-color: transparent;
+  color: var(--ip-muted);
+  background: transparent;
+}
+
+.dangerButton:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ip-danger) 20%, transparent);
+  color: var(--ip-danger);
+  background: var(--ip-danger-soft);
+}
+
+.textButton {
+  min-height: 29px;
+  padding: 5px 7px;
+  color: var(--ip-muted);
+  background: transparent;
+}
+
+.textButton:hover:not(:disabled) {
+  color: var(--ip-ink);
+  background: var(--ip-surface-2);
+}
+
+.confirmButton {
+  min-height: 29px;
+  padding: 5px 9px;
+  color: #fffdf8;
+  background: var(--ip-danger);
+}
+
+.secondaryButton {
+  border-color: var(--ip-line-strong);
+  color: var(--ip-ink);
+  background: var(--ip-surface);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  border-color: var(--ip-teal);
+  color: var(--ip-teal);
+  background: var(--ip-teal-soft);
+}
+
+.saveButton {
+  min-width: 76px;
+  color: #fffdf8;
+  background: var(--ip-ink);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--ip-ink) 16%, transparent);
+}
+
+.saveButton:hover:not(:disabled) {
+  background: var(--ip-teal);
+  transform: translateY(-1px);
+}
+
+.dangerButton:disabled,
+.textButton:disabled,
+.secondaryButton:disabled,
+.saveButton:disabled,
+.confirmButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+  transform: none;
+}
+
+.dangerButton:focus-visible,
+.textButton:focus-visible,
+.secondaryButton:focus-visible,
+.saveButton:focus-visible,
+.confirmButton:focus-visible {
+  outline: 2px solid var(--ip-coral);
+  outline-offset: 2px;
+}
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 720ms linear infinite;
+}
+
+.spinning {
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .securityNote {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .securityStamp {
+    display: none;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+  }
+
+  .statusGroup {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-left: 48px;
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  .fullField {
+    grid-column: auto;
+  }
+
+  .actions {
+    align-items: stretch;
+  }
+
+  .primaryActions {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .primaryActions button {
+    flex: 1;
+  }
+
+  .confirmClear {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .stack {
+    --ip-ink: var(--ink, #edf3f1);
+    --ip-muted: var(--muted, #9db0b5);
+    --ip-subtle: var(--muted-2, #7f959b);
+    --ip-surface: var(--surface, #15232c);
+    --ip-surface-2: var(--surface-2, #1b2d37);
+    --ip-field: var(--field, #102029);
+    --ip-line: var(--line, rgba(226, 238, 238, 0.13));
+    --ip-line-strong: var(--line-strong, rgba(226, 238, 238, 0.25));
+    --ip-coral-soft: var(--coral-soft, rgba(255, 92, 53, 0.16));
+    --ip-teal-soft: var(--teal-soft, rgba(94, 164, 171, 0.16));
+    --ip-success: var(--success, #73c6aa);
+    --ip-success-soft: var(--success-soft, rgba(115, 198, 170, 0.13));
+    --ip-danger: var(--danger, #ff937d);
+    --ip-danger-soft: var(--danger-soft, rgba(255, 147, 125, 0.12));
+    --ip-shadow: var(--shadow-soft, 0 12px 34px rgba(0, 0, 0, 0.2));
+  }
+
+  .saveButton,
+  .securityIcon,
+  .confirmButton {
+    color: #0d191f;
+    background: var(--ip-ink);
+  }
+
+  .securityIcon,
+  .confirmButton {
+    background: #78b5bb;
+  }
+
+  .saveButton:hover:not(:disabled) {
+    color: #fffdf8;
+  }
+
+  .card:hover {
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .input,
+  .saveButton,
+  .secondaryButton,
+  .dangerButton,
+  .confirmButton,
+  .textButton {
+    transition: none;
+  }
+
+  .card:hover,
+  .saveButton:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .spinner,
+  .spinning {
+    animation-duration: 1.8s;
+  }
+}
