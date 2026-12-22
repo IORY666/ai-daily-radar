@@ -11,6 +11,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useHydrated } from "@/lib/use-hydrated";
 import {
   AlertTriangle,
   ArrowRight,
@@ -136,6 +137,7 @@ function normalizeSearch(text: string) {
 
 export default function LibraryClient({ initial }: LibraryClientProps) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const searchId = useId();
   const toastSequence = useRef(0);
   const tabRefs = useRef<Record<LibraryTab, HTMLButtonElement | null>>({
@@ -362,6 +364,7 @@ export default function LibraryClient({ initial }: LibraryClientProps) {
                 id={`library-tab-${tab.id}`}
                 type="button"
                 role="tab"
+                disabled={!hydrated}
                 aria-selected={active}
                 aria-controls="library-tab-panel"
                 tabIndex={active ? 0 : -1}

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { CHANNEL_LABELS, LEVEL_LABELS, TOPIC_OPTIONS } from "@/lib/types";
 import type { OnboardingInitial } from "./types";
+import { useHydrated } from "@/lib/use-hydrated";
 import styles from "./OnboardingWizard.module.css";
 
 const TOPIC_HINTS: Record<string, string> = {
@@ -142,6 +143,7 @@ export default function OnboardingWizard({ initial }: { initial: OnboardingIniti
   const [timezone, setTimezone] = useState(initial.timezone || "Asia/Shanghai");
   const [channels, setChannels] = useState<string[]>(initialChannels.length ? initialChannels : ["inapp"]);
   const [email, setEmail] = useState(initial.email || "");
+  const hydrated = useHydrated();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [phase, setPhase] = useState<"form" | "done">("form");
   const [topicError, setTopicError] = useState("");
@@ -670,7 +672,7 @@ export default function OnboardingWizard({ initial }: { initial: OnboardingIniti
                         : "完成后保存并进入今日雷达"}
                   </span>
 
-                  <button type="submit" className={styles.primaryButton} disabled={submitting}>
+                  <button type="submit" className={styles.primaryButton} disabled={submitting || !hydrated}>
                     {submitting ? <span className={styles.spinner} aria-hidden="true" /> : null}
                     {submitting ? "正在保存…" : step === 3 ? "完成设置" : "下一步"}
                     {submitting ? null : <ArrowRight size={16} aria-hidden="true" />}

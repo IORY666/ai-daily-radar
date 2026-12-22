@@ -14,7 +14,7 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
+    "db:reset": "prisma db push --force-reset --skip-generate && tsx prisma/seed.ts",
     "demo:once": "tsx scripts/run-pipeline.ts collect --demo",
     "pipeline:collect": "tsx scripts/run-pipeline.ts collect",
     "pipeline:digest": "tsx scripts/run-pipeline.ts digest",

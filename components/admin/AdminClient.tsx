@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useHydrated } from "@/lib/use-hydrated";
 import {
   Activity,
   ArrowRight,
@@ -51,6 +52,7 @@ function clampThreshold(value: number) {
 
 export default function AdminClient({ initial }: { initial: AdminInitialData }) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [notice, setNotice] = useState<AdminNotice | null>(null);
   const [running, setRunning] = useState<RunMode | null>(null);
@@ -214,6 +216,7 @@ export default function AdminClient({ initial }: { initial: AdminInitialData }) 
               id={`admin-tab-${tab.id}`}
               type="button"
               role="tab"
+              disabled={!hydrated}
               aria-selected={selected}
               aria-controls={`admin-panel-${tab.id}`}
               tabIndex={selected ? 0 : -1}

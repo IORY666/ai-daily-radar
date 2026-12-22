@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Bell,
@@ -96,6 +97,7 @@ function getErrorMessage(error: unknown, fallback: string) {
 }
 
 export default function SettingsClient({ initial }: { initial: SettingsInitialData }) {
+  const hydrated = useHydrated();
   const idPrefix = useId();
   const [prefs, setPrefs] = useState<SettingsPreferences>(initial.preferences);
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initial.preferences));
@@ -266,7 +268,7 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
             重新走一遍引导
             <ChevronRight size={15} aria-hidden="true" />
           </Link>
-          <button type="button" className={styles.primaryButton} onClick={() => void savePreferences()} disabled={savingPrefs}>
+          <button type="button" className={styles.primaryButton} onClick={() => void savePreferences()} disabled={savingPrefs || !hydrated}>
             {savingPrefs ? <span className={styles.spinner} aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
             {savingPrefs ? "保存中…" : "保存偏好"}
           </button>
@@ -384,6 +386,7 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
                   <button
                     type="button"
                     role="switch"
+                    disabled={!hydrated}
                     aria-checked={prefs.lessNews}
                     className={`${styles.toggleButton} ${prefs.lessNews ? styles.toggleOn : ""}`}
                     onClick={() => patchPref("lessNews", !prefs.lessNews)}
@@ -616,6 +619,7 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
                 <button
                   type="button"
                   role="switch"
+                  disabled={!hydrated}
                   aria-checked={prefs.paused}
                   className={`${styles.toggleButton} ${prefs.paused ? styles.toggleOn : ""}`}
                   onClick={() => patchPref("paused", !prefs.paused)}
@@ -680,6 +684,7 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
                     <button
                       type="button"
                       role="switch"
+                      disabled={!hydrated}
                       aria-checked={runtime.demoMode}
                       aria-label="Demo Mode"
                       className={`${styles.togglePill} ${runtime.demoMode ? styles.togglePillOn : ""}`}
@@ -771,7 +776,7 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
 
           <footer className={styles.footer}>
             <span>设置只影响后续生成的简报与推送；历史日报保持原样。</span>
-            <button type="button" className={styles.footerSave} onClick={() => void savePreferences()} disabled={savingPrefs}>
+            <button type="button" className={styles.footerSave} onClick={() => void savePreferences()} disabled={savingPrefs || !hydrated}>
               <Save size={15} aria-hidden="true" />
               {savingPrefs ? "保存中…" : "保存全部偏好"}
             </button>

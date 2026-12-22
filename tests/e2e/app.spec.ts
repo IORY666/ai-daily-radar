@@ -206,34 +206,24 @@ test.describe("seeded Demo Mode flows", () => {
       ).toBeVisible();
     }
 
-    const stateAction = page
-      .getByRole("button", {
-        name: /^(?:取消收藏|取消书签|移出收藏|移出稍后读|标记为?已读|标记为?未读|加入稍后读|添加稍后读|重新阅读)(?:\s|[:：]|$)/,
-      })
+    // Toggle the first unread bookmark in place, then restore it so the seeded
+    // state remains idempotent for later runs.
+    const markRead = page
+      .getByRole("button", { name: /标记为已读/ })
       .filter({ visible: true })
       .first();
 
-    if ((await stateAction.count()) > 0) {
-      const actionName = await stateAction.evaluate(
-        (element) => element.getAttribute("aria-label") || element.textContent?.trim() || "",
-      );
-      if (actionName) {
-        const matchingActions = page
-          .getByRole("button", { name: actionName, exact: true })
-          .filter({ visible: true });
-        const beforeCount = await matchingActions.count();
-
-        await expect(stateAction).toBeEnabled();
-        await stateAction.click();
-        // A successful action removes the item/toggles its label; polling avoids coupling to toast copy.
-        await expect.poll(() => matchingActions.count()).toBeLessThan(beforeCount);
-      }
-    } else {
-      // Some library implementations expose read-only sections rather than actions.
-      const tabs = page.getByRole("tab").filter({ visible: true });
-      await expect(tabs.first()).toBeVisible();
-      expect(await tabs.count()).toBeGreaterThanOrEqual(2);
-    }
+    await expect(markRead).toBeVisible();
+    await markRead.click();
+    const markUnread = page
+      .getByRole("button", { name: /标记为未读/ })
+      .filter({ visible: true })
+      .first();
+    await expect(markUnread).toBeVisible();
+    await markUnread.click();
+    await expect(
+      page.getByRole("button", { name: /标记为已读/ }).filter({ visible: true }).first(),
+    ).toBeVisible();
   });
 
   test("Settings shows preference sections and persists the paused toggle across reload", async ({
@@ -242,7 +232,7 @@ test.describe("seeded Demo Mode flows", () => {
     await page.goto("/settings");
 
     await expect(
-      page.getByText(/兴趣|关注主题|阅读偏好/).filter({ visible: true }).first(),
+      page.getByText(/关注方向|关注与解读|你关心什么/).filter({ visible: true }).first(),
     ).toBeVisible();
     await expect(
       page.getByText(/投递|推送|通知/).filter({ visible: true }).first(),

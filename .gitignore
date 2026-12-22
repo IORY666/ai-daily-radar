@@ -14,3 +14,5 @@ prisma/dev.db-journal
 next-env.d.ts
 
 work/
+
+*.tsbuildinfo

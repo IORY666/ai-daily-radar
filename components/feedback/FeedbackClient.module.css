@@ -236,7 +236,7 @@
 .shiftIntro h2 {
   margin: 4px 0 0;
   font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-size: clamp(1.05rem, 1.55vw, 1.28rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.3;

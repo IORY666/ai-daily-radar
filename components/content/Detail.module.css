@@ -280,14 +280,14 @@
 }
 
 .heroTitle {
-  max-width: 22ch;
+  max-width: 28ch;
   margin: clamp(21px, 3vw, 34px) 0 0;
   color: var(--detail-ink);
   font-family: var(--type-display, "Iowan Old Style", "Palatino Linotype", "Songti SC", Georgia, serif);
-  font-size: clamp(2.05rem, 4.6vw, 4.25rem);
+  font-size: clamp(2rem, 3.65vw, 3.55rem);
   font-weight: 650;
   letter-spacing: -0.045em;
-  line-height: 1.13;
+  line-height: 1.15;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }

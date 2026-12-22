@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { cn, initials } from "@/lib/utils";
+import { useHydrated } from "@/lib/use-hydrated";
 import { NotificationBell, type ShellNotification } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -314,6 +315,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const pathname = usePathname();
+  const hydrated = useHydrated();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -441,6 +443,7 @@ export function AppShell({
               <button
                 ref={menuButtonRef}
                 type="button"
+                disabled={!hydrated}
                 onClick={() => setDrawerOpen(true)}
                 aria-label="打开导航菜单"
                 aria-controls="workspace-mobile-sidebar"

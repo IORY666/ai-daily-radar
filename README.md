@@ -8,6 +8,18 @@ AI Pulse 不是普通 RSS 阅读器，而是一条完整链路：
 
 首次编码前的 GitHub 调研见 [docs/RESEARCH.md](docs/RESEARCH.md)；许可证与复用声明见 [NOTICE.md](NOTICE.md)。
 
+## 界面预览
+
+![AI 每日雷达 · 今日简报](docs/screenshots/today.png)
+
+| 全部动态 | 项目详情 |
+|---|---|
+| ![全部动态](docs/screenshots/feed.png) | ![项目详情](docs/screenshots/detail-project.png) |
+| 收藏与稍后读 | 管理后台 |
+| ![收藏与稍后读](docs/screenshots/library.png) | ![管理后台](docs/screenshots/admin.png) |
+| 深色主题 | 首次引导 |
+| ![深色主题](docs/screenshots/today-dark.png) | ![首次引导](docs/screenshots/onboarding.png) |
+
 ---
 
 ## 1. 当前实现概览
