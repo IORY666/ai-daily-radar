@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { clearIntegration, getIntegrationStatus, saveIntegration, type IntegrationProvider } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/user";
+import { isAllowedIntegrationUrl } from "@/lib/url-policy";
 import { errorResponse, isJsonObject, json, readJsonObject } from "../_lib/http";
 
 export const runtime = "nodejs";
@@ -9,21 +10,12 @@ export const dynamic = "force-dynamic";
 const PROVIDERS = ["LLM", "GITHUB", "RESEND", "FEISHU"] as const;
 const providerSchema = z.enum(PROVIDERS);
 
-function isHttpUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 const optionalHttpUrl = (label: string) =>
   z
     .string()
     .trim()
     .max(2048, `${label} 过长`)
-    .refine((value) => value === "" || isHttpUrl(value), `${label} 必须是有效的 http(s) URL`);
+    .refine((value) => value === "" || isAllowedIntegrationUrl(value), `${label} 必须是 HTTPS URL（仅 localhost 可使用 HTTP）`);
 
 const llmSchema = z.object({
   baseUrl: optionalHttpUrl("baseUrl").optional(),

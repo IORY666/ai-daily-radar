@@ -41,6 +41,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
       select: {
         digestDate: true,
         items: {
+          where: { contentItem: { status: "PUBLISHED", hidden: false } },
           select: {
             contentItem: {
               select: {

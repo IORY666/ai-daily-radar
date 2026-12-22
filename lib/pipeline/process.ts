@@ -436,6 +436,7 @@ export async function recalculateContentScores(userId: string) {
     contentType: row.contentItem?.type,
   }));
   let updated = 0;
+  const updates: Prisma.PrismaPromise<unknown>[] = [];
   for (const item of items) {
     const tags = parseJson<string[]>(item.tagsJson, []);
     const topicMatch = topicMatchScore(tags, signals.topics);
@@ -456,9 +457,18 @@ export async function recalculateContentScores(userId: string) {
     );
     const fbDelta = Number((finalScore - base).toFixed(2));
     if (Math.abs(item.baseScore - base) > 0.01 || Math.abs(item.finalScore - finalScore) > 0.01) {
-      await prisma.contentItem.update({ where: { id: item.id }, data: { baseScore: base, finalScore, freshnessScore: freshnessScore(item.publishedAt), feedbackScore: fbDelta } });
+      updates.push(
+        prisma.contentItem.update({
+          where: { id: item.id },
+          data: { baseScore: base, finalScore, freshnessScore: freshnessScore(item.publishedAt), feedbackScore: fbDelta },
+        }),
+      );
       updated += 1;
     }
+  }
+  // Batch updates to avoid one round-trip per item while keeping transactions bounded.
+  for (let offset = 0; offset < updates.length; offset += 50) {
+    await prisma.$transaction(updates.slice(offset, offset + 50));
   }
   return updated;
 }

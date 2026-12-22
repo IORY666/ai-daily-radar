@@ -7,7 +7,7 @@
 | `DATABASE_URL` | 是 | SQLite：`file:./dev.db`；PostgreSQL：`postgresql://...` |
 | `APP_ENCRYPTION_KEY` | 保存集成密钥时必填 | 32 字节 base64 或 64 位 hex；用于 AES-256-GCM。生成：`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `APP_BASE_URL` | 生产必填 | 邮件/飞书里的详情、暂停、退订链接的前缀，例如 `https://pulse.example.com` |
-| `CRON_SECRET` | 生产必填 | 保护 `/api/cron/*`；支持 `Authorization: Bearer ...` 或 `x-cron-secret` |
+| `CRON_SECRET` | 生产必填 | 保护 `/api/cron/*`；支持 `Authorization: Bearer ...` 或 `x-cron-secret`；生产未配置时 Cron 返回 503（fail closed） |
 | `OPENAI_COMPATIBLE_BASE_URL` | 否 | 例如 `https://api.example.com/v1`；也可在设置页保存 |
 | `OPENAI_COMPATIBLE_API_KEY` | 否 | LLM Key；也可在设置页加密保存 |
 | `OPENAI_COMPATIBLE_MODEL` | 否 | 例如 `gpt-4.1-mini` |
@@ -59,7 +59,7 @@ npm run db:seed
 - `/api/cron/collect`：`0 */2 * * *`
 - `/api/cron/digest`：`0 * * * *`（服务端按用户本地时区匹配 `digestTime` 到 `+59` 分钟窗口，并检查频次与 DND）
 
-Vercel 调用 Cron 时携带 `Authorization: Bearer $CRON_SECRET`。本地无 `CRON_SECRET` 时允许调用，生产必须配置。
+Vercel 调用 Cron 时携带 `Authorization: Bearer $CRON_SECRET`。本地无 `CRON_SECRET` 时允许调用，生产必须配置；生产缺失时 Cron 返回 503。Cron 采集遵守 `Source.fetchIntervalMinutes`，后台“立即采集”和手工 CLI 会强制执行。
 
 ### 独立 Worker
 
@@ -140,6 +140,8 @@ npm run test:e2e
 ## 9. 安全建议
 
 - 当前为单工作区 Demo，Admin API 没有独立鉴权；公开部署前在反向代理/平台层加 SSO、Basic Auth 或接入 Auth.js/Clerk。
-- 所有写接口校验 JSON 类型与范围；错误不回显堆栈；集成测试不返回解密值。
+- 所有写接口校验 JSON 类型与范围；请求体上限 64 KiB；错误不回显堆栈；集成测试不返回解密值。
+- 集成 URL 仅允许 HTTPS；本机 `localhost` / `127.0.0.1` / `::1` 例外允许 HTTP，避免凭证明文传输。
+- 响应附带 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy` 安全头。
 - 生产必须设置 `APP_ENCRYPTION_KEY` 与 `CRON_SECRET`；轮换加密密钥后需重新保存集成配置。
 - 不要把真实数据/密钥放进 Playwright 或日志；`.env*` 不入库。

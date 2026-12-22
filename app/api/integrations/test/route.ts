@@ -3,6 +3,7 @@ import { z } from "zod";
 import { fetchWithTimeout } from "@/lib/collectors/types";
 import { getIntegration } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/user";
+import { isAllowedIntegrationUrl } from "@/lib/url-policy";
 import { ApiError, json, readJsonObject } from "../../_lib/http";
 
 export const runtime = "nodejs";
@@ -17,15 +18,6 @@ interface TestOutcome {
   message: string;
 }
 
-function isHttpUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 function testResponse(outcome: TestOutcome) {
   return json(outcome, outcome.ok ? 200 : 400);
 }
@@ -35,8 +27,8 @@ async function testLlm(userId: string): Promise<TestOutcome> {
   if (!config.apiKey || !config.baseUrl || !config.model) {
     return { ok: false, message: "LLM 配置不完整，请填写 Base URL、API Key 和模型" };
   }
-  if (!isHttpUrl(config.baseUrl)) {
-    return { ok: false, message: "LLM Base URL 必须是有效的 http(s) URL" };
+  if (!isAllowedIntegrationUrl(config.baseUrl)) {
+    return { ok: false, message: "LLM Base URL 必须是 HTTPS（本机 localhost 可使用 HTTP）" };
   }
 
   const normalizedBase = config.baseUrl.replace(/\/+$/, "").replace(/\/chat\/completions$/i, "");
@@ -105,7 +97,7 @@ async function testResend(userId: string): Promise<TestOutcome> {
 async function testFeishu(userId: string): Promise<TestOutcome> {
   const config = await getIntegration("FEISHU", userId);
   if (!config.webhookUrl) return { ok: false, message: "飞书 Webhook 尚未配置" };
-  if (!isHttpUrl(config.webhookUrl)) return { ok: false, message: "飞书 Webhook 必须是有效的 http(s) URL" };
+  if (!isAllowedIntegrationUrl(config.webhookUrl)) return { ok: false, message: "飞书 Webhook 必须是 HTTPS（本机 localhost 可使用 HTTP）" };
 
   const payload: Record<string, unknown> = {
     msg_type: "text",

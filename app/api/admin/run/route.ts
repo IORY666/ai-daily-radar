@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     }
 
     if (parsed.data.mode === "collect") {
-      return json(await runCollection());
+      return json(await runCollection({ force: true }));
     }
     return json(await runDigestGeneration({ force: true }));
   } catch (error) {

@@ -234,7 +234,7 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
   const channelEntries = Object.entries(CHANNEL_LABELS);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.backdrop} aria-hidden="true" />
 
       <header className={styles.hero}>
@@ -795,6 +795,6 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
           </button>
         </div>
       ) : null}
-    </main>
+    </div>
   );
 }

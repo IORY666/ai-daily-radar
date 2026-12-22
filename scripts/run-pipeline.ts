@@ -96,7 +96,7 @@ async function resolvePushTarget(pipeline: Pipeline, target: string) {
 
 async function execute(command: CliCommand, pipeline: Pipeline) {
   if (command.name === "collect") {
-    return pipeline.runCollection(command.demo ? { demo: true } : {});
+    return pipeline.runCollection(command.demo ? { demo: true, force: true } : { force: true });
   }
 
   if (command.name === "digest") {
@@ -109,7 +109,7 @@ async function execute(command: CliCommand, pipeline: Pipeline) {
     return { digestId, delivered };
   }
 
-  const collect = await pipeline.runCollection();
+  const collect = await pipeline.runCollection({ force: true });
   const digest = await pipeline.runDigestGeneration({ force: true });
   const digestId = await latestDigestId(pipeline);
   const delivered = await pipeline.deliverDigest(digestId);

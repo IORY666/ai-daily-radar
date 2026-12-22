@@ -231,6 +231,8 @@ test.describe("seeded Demo Mode flows", () => {
   }) => {
     await page.goto("/settings");
 
+    await expect(page.locator("main")).toHaveCount(1);
+
     await expect(
       page.getByText(/关注方向|关注与解读|你关心什么/).filter({ visible: true }).first(),
     ).toBeVisible();
@@ -280,6 +282,8 @@ test.describe("seeded Demo Mode flows", () => {
   }) => {
     await page.goto("/admin");
 
+    await expect(page.locator("main")).toHaveCount(1);
+
     const duplicatesTab = tabLike(page, /^重复内容(?:\s*[\(\（]?\d+[\)\）]?)?$/);
     const pendingTab = tabLike(page, /^待确认(?:\s*[\(\（]?\d+[\)\）]?)?$/);
 
@@ -298,6 +302,33 @@ test.describe("seeded Demo Mode flows", () => {
     ).toBeVisible();
   });
 
+  test("Feedback shows the profile and updates then restores recommendation posture", async ({
+    page,
+  }) => {
+    await page.goto("/feedback");
+
+    await expect(page.locator("main")).toHaveCount(1);
+    await expect(page.getByText("兴趣画像").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText("三类内容配比").filter({ visible: true }).first()).toBeVisible();
+
+    const practical = page.getByRole("button", { name: /更实战/ }).filter({ visible: true }).first();
+    await expect(practical).toBeEnabled();
+    await practical.click();
+    await expect(practical).toHaveAttribute("aria-pressed", "true");
+
+    const balanced = page.getByRole("button", { name: /恢复均衡/ }).filter({ visible: true }).first();
+    await balanced.click();
+    await expect(balanced).toHaveAttribute("aria-pressed", "true");
+
+    // Restore the exact seeded ratio shown in the Demo fixture.
+    await page.request.patch("/api/preferences", {
+      data: {
+        explainDepth: "BALANCED",
+        lessNews: false,
+        typeRatios: { EVENT: 0.38, PROJECT: 0.34, TIP: 0.28 },
+      },
+    });
+  });
   test("Onboarding presents a three-step flow and can advance and go back without finishing", async ({
     page,
   }) => {

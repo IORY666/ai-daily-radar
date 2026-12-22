@@ -1,3 +1,4 @@
+import { mapWithConcurrency } from "@/lib/concurrency";
 import { contentHash, normalizeUrl } from "@/lib/dedupe";
 import { fetchWithTimeout, type CollectedItem, type CollectResult } from "@/lib/collectors/types";
 import { getIntegration } from "@/lib/settings";
@@ -26,11 +27,23 @@ interface GithubSearchResponse {
   total_count?: number;
 }
 
+async function fetchReadme(repo: GithubRepo) {
+  try {
+    const branch = repo.default_branch || "main";
+    const encodedBranch = branch.split("/").map(encodeURIComponent).join("/");
+    const rawUrl = `https://raw.githubusercontent.com/${repo.full_name}/${encodedBranch}/README.md`;
+    const response = await fetchWithTimeout(rawUrl, { headers: { Accept: "text/plain" } }, 10_000);
+    return response.ok ? (await response.text()).slice(0, 16_000) : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function collectGithub(endpoint: string, options: { maxItems?: number; sort?: string } = {}): Promise<CollectResult> {
   const integration = await getIntegration("GITHUB");
-  const token = integration.token;
   const headers: Record<string, string> = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (integration.token) headers.Authorization = `Bearer ${integration.token}`;
+
   const maxItems = Math.min(options.maxItems ?? 8, 10);
   const cutoff90 = new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10);
   const query = endpoint.trim().replaceAll("{date90}", cutoff90);
@@ -42,20 +55,14 @@ export async function collectGithub(endpoint: string, options: { maxItems?: numb
     throw new Error(`GitHub Search HTTP ${response.status}`);
   }
   const data = (await response.json()) as GithubSearchResponse;
-  const items: CollectedItem[] = [];
-  for (const repo of (data.items ?? []).slice(0, maxItems)) {
-    let readme = "";
-    try {
-      const branch = repo.default_branch || "main";
-      const rawUrl = `https://raw.githubusercontent.com/${repo.full_name}/${encodeURIComponent(branch)}/README.md`;
-      const readmeResponse = await fetchWithTimeout(rawUrl, { headers: { Accept: "text/plain" } }, 10_000);
-      if (readmeResponse.ok) readme = (await readmeResponse.text()).slice(0, 16_000);
-    } catch {
-      readme = "";
-    }
+  const repos = (data.items ?? []).slice(0, maxItems);
+  const readmes = await mapWithConcurrency(repos, 4, fetchReadme);
+
+  const items: CollectedItem[] = repos.map((repo, index) => {
+    const readme = readmes[index] ?? "";
     const title = `${repo.full_name} · ${repo.description || "GitHub 高星项目"}`.slice(0, 240);
     const excerpt = `${repo.description ?? "暂无描述"} · ${repo.stargazers_count} stars · ${repo.language ?? "Unknown"} · ${repo.license?.spdx_id ?? "NOASSERTION"}`;
-    items.push({
+    return {
       externalId: `gh-${repo.id}`,
       title,
       url: repo.html_url,
@@ -80,8 +87,8 @@ export async function collectGithub(endpoint: string, options: { maxItems?: numb
         readmeExcerpt: readme,
         contentHash: contentHash(title, repo.html_url),
       },
-    });
-  }
+    };
+  });
   return { items, notes: `GitHub Search total ${data.total_count ?? 0}; collected ${items.length}` };
 }
 

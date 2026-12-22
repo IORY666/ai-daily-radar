@@ -245,7 +245,7 @@ export default function FeedbackClient({ initial }: { initial: FeedbackInitialDa
   ];
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.backdrop} aria-hidden="true" />
 
       <header className={styles.hero}>
@@ -708,7 +708,7 @@ export default function FeedbackClient({ initial }: { initial: FeedbackInitialDa
           </button>
         </div>
       ) : null}
-    </main>
+    </div>
   );
 }
 

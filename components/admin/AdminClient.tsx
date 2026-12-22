@@ -160,7 +160,7 @@ export default function AdminClient({ initial }: { initial: AdminInitialData }) 
   const criteriaDays = Number(projectCriteria?.activeWithinDays ?? 0);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.backdrop} aria-hidden="true" />
 
       <header className={styles.hero}>
@@ -555,6 +555,6 @@ export default function AdminClient({ initial }: { initial: AdminInitialData }) 
 
         {activeTab === "pushes" ? <PushPanel records={initial.pushRecords} timezone={initial.timezone} /> : null}
       </section>
-    </main>
+    </div>
   );
 }

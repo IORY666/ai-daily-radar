@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { signActionPayload } from "@/lib/crypto";
 import { getIntegration, getSetting, isDemoMode } from "@/lib/settings";
-import { escapeHtml, formatChineseDate, getDateKey, isWithinDnd, parseJson, truncate } from "@/lib/utils";
+import { escapeHtml, formatChineseDate, getDateKey, isWithinDnd, parseJson, safeExternalUrl, truncate } from "@/lib/utils";
 
 const SECTION_LABELS: Record<string, string> = {
   MUST_READ: "今日必看",
@@ -116,7 +116,7 @@ function renderDigestEmail(digest: DigestFull) {
         <a href="${escapeHtml(detailUrl(c.id, "email"))}" style="color:#14212b;text-decoration:none;font-size:18px;line-height:1.45;font-weight:700;">${escapeHtml(c.title)}</a>
         <p style="margin:10px 0 6px;color:#344550;font-size:14px;line-height:1.7;">${escapeHtml(c.oneLine)}</p>
         <p style="margin:0 0 10px;color:#65717a;font-size:13px;line-height:1.65;"><strong style="color:#14212b;">为什么值得看：</strong>${escapeHtml(c.whyImportant)}</p>
-        <div>${emailButton("查看详情", detailUrl(c.id, "email"), true)}${emailButton("收藏", actionUrl(user.id, "save", c.id))}${emailButton("已读", actionUrl(user.id, "read", c.id))}${emailButton("不感兴趣", actionUrl(user.id, "not_interested", c.id))}${emailButton("原文", c.sourceUrl)}</div>
+        <div>${emailButton("查看详情", detailUrl(c.id, "email"), true)}${emailButton("收藏", actionUrl(user.id, "save", c.id))}${emailButton("已读", actionUrl(user.id, "read", c.id))}${emailButton("不感兴趣", actionUrl(user.id, "not_interested", c.id))}${emailButton("原文", safeExternalUrl(c.sourceUrl))}</div>
       </div></td></tr>`;
     }
   }
@@ -165,7 +165,7 @@ function renderDigestText(digest: DigestFull) {
 
 function digestSubject(digest: DigestFull) {
   const date = formatChineseDate(new Date(`${digest.digestDate}T04:00:00Z`), digest.timezone);
-  return `AI 每日雷达 · ${date} · ${digest.title}`;
+  return `AI 每日雷达 · ${date} · ${digest.title}`.replace(/[\r\n]+/g, " ").trim();
 }
 
 export async function sendViaResend(input: { to: string; subject: string; html: string; text: string }) {
@@ -191,7 +191,7 @@ function buildFeishuCard(digest: DigestFull) {
     if (!items.length) continue;
     const lines = items.map((item) => {
       const c = item.contentItem;
-      return `**${c.title}**${c.isDemo ? " `示例数据`" : ""}\n${c.oneLine}\n为什么值得看：${truncate(c.whyImportant, 110)}\n[查看详情](${detailUrl(c.id, "feishu")}) · [原文](${c.sourceUrl}) · [收藏](${actionUrl(digest.userId, "save", c.id)}) · [已读](${actionUrl(digest.userId, "read", c.id)}) · [不感兴趣](${actionUrl(digest.userId, "not_interested", c.id)})`;
+      return `**${c.title}**${c.isDemo ? " `示例数据`" : ""}\n${c.oneLine}\n为什么值得看：${truncate(c.whyImportant, 110)}\n[查看详情](${detailUrl(c.id, "feishu")}) · [原文](${safeExternalUrl(c.sourceUrl)}) · [收藏](${actionUrl(digest.userId, "save", c.id)}) · [已读](${actionUrl(digest.userId, "read", c.id)}) · [不感兴趣](${actionUrl(digest.userId, "not_interested", c.id)})`;
     });
     blocks.push(`**${SECTION_LABELS[section]}**\n${lines.join("\n\n")}`);
   }
@@ -307,7 +307,7 @@ function renderRealtimeEmail(userId: string, content: ContentFull) {
       <div style="padding:22px 24px;"><p style="font-size:16px;line-height:1.7;margin:0 0 12px;">${escapeHtml(content.oneLine)}</p>
       <p style="font-size:13px;line-height:1.7;color:#56636c;"><strong style="color:#14212b;">为什么值得看：</strong>${escapeHtml(content.whyImportant)}</p>
       <p style="font-size:13px;line-height:1.7;color:#56636c;"><strong style="color:#14212b;">下一步：</strong>${escapeHtml(content.nextStep)}</p>
-      <div style="margin-top:16px;">${emailButton("查看详情", detailUrl(content.id, "email"), true)}${emailButton("收藏", save)}${emailButton("已读", read)}${emailButton("不感兴趣", no)}${emailButton("原文", content.sourceUrl)}</div>
+      <div style="margin-top:16px;">${emailButton("查看详情", detailUrl(content.id, "email"), true)}${emailButton("收藏", save)}${emailButton("已读", read)}${emailButton("不感兴趣", no)}${emailButton("原文", safeExternalUrl(content.sourceUrl))}</div>
       <p style="margin:22px 0 0;padding-top:14px;border-top:1px solid #ddd6c9;font-size:12px;color:#6f7a82;">来源：${escapeHtml(content.sourceName)} · <a href="${escapeHtml(actionUrl(userId, "pause"))}" style="color:#2f5f70;">暂停推送</a> · <a href="${escapeHtml(actionUrl(userId, "unsubscribe"))}" style="color:#2f5f70;">取消订阅</a></p></div>
     </div></body></html>`;
 }
@@ -319,7 +319,7 @@ function buildRealtimeFeishuCard(userId: string, content: ContentFull) {
       config: { wide_screen_mode: true },
       header: { template: "red", title: { tag: "plain_text", content: `重大事件 · AI 每日雷达${content.isDemo ? "（示例数据）" : ""}` } },
       elements: [
-        { tag: "markdown", content: `**${content.title}**\n${content.oneLine}\n**为什么值得看**\n${content.whyImportant}\n**下一步**\n${content.nextStep}\n\n[查看详情](${detailUrl(content.id, "feishu")}) · [原文](${content.sourceUrl}) · [收藏](${actionUrl(userId, "save", content.id)}) · [已读](${actionUrl(userId, "read", content.id)}) · [不感兴趣](${actionUrl(userId, "not_interested", content.id)})` },
+        { tag: "markdown", content: `**${content.title}**\n${content.oneLine}\n**为什么值得看**\n${content.whyImportant}\n**下一步**\n${content.nextStep}\n\n[查看详情](${detailUrl(content.id, "feishu")}) · [原文](${safeExternalUrl(content.sourceUrl)}) · [收藏](${actionUrl(userId, "save", content.id)}) · [已读](${actionUrl(userId, "read", content.id)}) · [不感兴趣](${actionUrl(userId, "not_interested", content.id)})` },
         { tag: "action", actions: [
           { tag: "button", text: { tag: "plain_text", content: "查看详情" }, type: "primary", url: detailUrl(content.id, "feishu") },
           { tag: "button", text: { tag: "plain_text", content: "暂停推送" }, type: "default", url: actionUrl(userId, "pause") },
@@ -347,7 +347,7 @@ async function deliverRealtimeToChannel(userId: string, content: ContentFull, ch
     }
     if (channel === "email") {
       if (!email) throw new Error("未配置收件邮箱");
-      providerId = await sendViaResend({ to: email, subject: `【重大事件】${content.title}`, html: renderRealtimeEmail(userId, content), text: `${content.title}\n\n${content.oneLine}\n\n为什么值得看：${content.whyImportant}\n下一步：${content.nextStep}\n\n详情：${detailUrl(content.id, "email")}\n原文：${content.sourceUrl}\n暂停：${actionUrl(userId, "pause")}\n取消订阅：${actionUrl(userId, "unsubscribe")}` });
+      providerId = await sendViaResend({ to: email, subject: `【重大事件】${content.title}`.replace(/[\r\n]+/g, " ").trim(), html: renderRealtimeEmail(userId, content), text: `${content.title}\n\n${content.oneLine}\n\n为什么值得看：${content.whyImportant}\n下一步：${content.nextStep}\n\n详情：${detailUrl(content.id, "email")}\n原文：${safeExternalUrl(content.sourceUrl)}\n暂停：${actionUrl(userId, "pause")}\n取消订阅：${actionUrl(userId, "unsubscribe")}` });
     } else if (channel === "feishu") {
       providerId = await sendViaFeishu(buildRealtimeFeishuCard(userId, content), userId);
     } else {

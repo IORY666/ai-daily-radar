@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 
 export type JsonObject = Record<string, unknown>;
 
+const MAX_JSON_BODY_BYTES = 64 * 1024;
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -17,9 +19,24 @@ export function isJsonObject(value: unknown): value is JsonObject {
 }
 
 export async function readJsonObject(request: Request): Promise<JsonObject> {
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_JSON_BODY_BYTES) {
+    throw new ApiError(413, "请求体过大");
+  }
+
+  let text: string;
+  try {
+    text = await request.text();
+  } catch {
+    throw new ApiError(400, "无法读取请求体");
+  }
+  if (Buffer.byteLength(text, "utf8") > MAX_JSON_BODY_BYTES) {
+    throw new ApiError(413, "请求体过大");
+  }
+
   let value: unknown;
   try {
-    value = await request.json();
+    value = JSON.parse(text);
   } catch {
     throw new ApiError(400, "请求体必须是合法的 JSON");
   }

@@ -118,6 +118,7 @@ export default async function TodayPage() {
 
   const digestInclude = {
     items: {
+      where: { contentItem: { status: "PUBLISHED", hidden: false } },
       orderBy: [{ position: "asc" as const }, { id: "asc" as const }],
       include: {
         contentItem: {

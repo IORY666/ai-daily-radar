@@ -145,19 +145,17 @@ export async function generateDigestForUser(
       },
     });
     await tx.digestItem.deleteMany({ where: { digestId: record.id } });
-    for (const group of orderedSections) {
-      for (let index = 0; index < group.items.length; index += 1) {
-        const item = group.items[index];
-        await tx.digestItem.create({
-          data: {
-            digestId: record.id,
-            contentItemId: item.id,
-            section: group.section,
-            position: index,
-            reason: buildReason(group.section, item),
-          },
-        });
-      }
+    const digestItems = orderedSections.flatMap((group) =>
+      group.items.map((item, index) => ({
+        digestId: record.id,
+        contentItemId: item.id,
+        section: group.section,
+        position: index,
+        reason: buildReason(group.section, item),
+      })),
+    );
+    if (digestItems.length > 0) {
+      await tx.digestItem.createMany({ data: digestItems });
     }
     return record;
   });

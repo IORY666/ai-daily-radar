@@ -19,7 +19,8 @@ export async function collectHackerNews(endpoint: string, options: { maxItems?: 
   const items: CollectedItem[] = [];
   for (const hit of (data.hits ?? []).slice(0, options.maxItems ?? 24)) {
     if (!hit.title || !hit.objectID) continue;
-    const url = hit.url || `https://news.ycombinator.com/item?id=${hit.objectID}`;
+    const hnUrl = `https://news.ycombinator.com/item?id=${hit.objectID}`;
+    const url = hit.url && /^https?:\/\//i.test(hit.url) ? hit.url : hnUrl;
     const excerpt = (hit.story_text || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 900);
     items.push({
       externalId: `hn-${hit.objectID}`,

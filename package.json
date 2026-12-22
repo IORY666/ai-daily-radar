@@ -21,9 +21,6 @@
     "pipeline:push": "tsx scripts/run-pipeline.ts push",
     "pipeline:all": "tsx scripts/run-pipeline.ts all"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@prisma/client": "6.19.3",
     "clsx": "^2.1.1",

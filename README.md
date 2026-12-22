@@ -85,7 +85,7 @@ npm run dev
 | `npm run dev` | 本地开发服务器 |
 | `npm run build` / `npm run start` | 生产构建 / 启动 |
 | `npm run typecheck` | TypeScript 严格检查 |
-| `npm test` | Vitest 单元测试（43 条） |
+| `npm test` | Vitest 单元测试（58 条） |
 | `npm run test:e2e` | Playwright 端到端测试（需先启动/自动启动 dev） |
 | `npm run db:push` | 同步 Prisma Schema 到 SQLite |
 | `npm run db:seed` | 重置并载入 Demo 数据 |
@@ -164,7 +164,7 @@ docs/                                    调研、架构、运维、合规
 
 - `GET|POST /api/cron/collect`：每 2 小时（`vercel.json`），也可在管理后台点击“立即采集”。
 - `GET|POST /api/cron/digest`：每小时检查一次用户本地时间、频次、免打扰；到点生成并投递日报。
-- 两个 Cron 端点均用 `CRON_SECRET` 做 Bearer 或 `x-cron-secret` 校验；本地未配置密钥时允许运行，生产必须配置。
+- Cron 采集会遵守每个来源的 `fetchIntervalMinutes`；管理后台“立即采集”和手工 CLI 会强制忽略间隔。两个 Cron 端点均用 `CRON_SECRET` 做 Bearer 或 `x-cron-secret` 校验；本地未配置密钥时允许运行，生产未配置会返回 503（fail closed）。
 - 独立 Worker 建议：`npm run pipeline:all` 可由 systemd / GitHub Actions / 云函数定时器调用；Serverless 长任务可调用同一 API。
 
 ---
@@ -220,7 +220,7 @@ docs/                                    调研、架构、运维、合规
 
 ## 7. 推送与集成配置
 
-所有配置都可以在 `/settings` 完成，普通用户无需改本地文件。
+所有配置都可以在 `/settings` 完成，普通用户无需改本地文件。集成 URL 仅允许 HTTPS；只有 `localhost` / `127.0.0.1` / `::1` 可使用 HTTP，避免把 API Key 或 Webhook 发往明文远程地址。
 
 | 能力 | 配置位置 | 说明 |
 |---|---|---|

@@ -14,7 +14,12 @@ function secretsMatch(supplied: string, expected: string) {
  */
 export function authorizeCron(request: Request): NextResponse | null {
   const expected = process.env.CRON_SECRET;
-  if (!expected) return null;
+  if (!expected) {
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json({ ok: false, error: "CRON_SECRET 未配置" }, { status: 503 });
+    }
+    return null;
+  }
 
   const authorization = request.headers.get("authorization");
   let supplied = "";

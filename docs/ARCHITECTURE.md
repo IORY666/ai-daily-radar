@@ -73,7 +73,7 @@ AI Pulse 采用单体 Next.js App Router 应用 + 可独立调用的 TypeScript 
 | `lib/projects.ts` | 许可证识别、README 信号、项目合格性、健康/实用评分、增长计算、最小步骤提取（纯函数） |
 | `lib/ranking.ts` | 基础分、时效衰减、主题匹配、反馈聚合、个性化分、日报分区选择（纯函数） |
 | `lib/ai.ts` | OpenAI-compatible Client、JSON 提取与校验、无 Key 返回 null |
-| `lib/pipeline/collect.ts` | 逐源采集、逐条入库、聚合、调用 AI、实时推送触发、错误隔离与运行审计 |
+| `lib/pipeline/collect.ts` | 按 `fetchIntervalMinutes` 判断到期来源；网络采集 3 路有界并发；入库与 AI 处理顺序执行；实时推送触发、错误隔离与运行审计 |
 | `lib/pipeline/digest.ts` | 排序、配额选择、日报元信息（LLM/规则）、事务 upsert 与 DigestItem 重建 |
 | `lib/pipeline/push.ts` | 邮件/飞书/站内适配器、HTML 转义、签名链接、DND、防重、实时阈值 |
 | `lib/pipeline/demo.ts` | Demo tick：只记录模拟运行，不访问外网 |
