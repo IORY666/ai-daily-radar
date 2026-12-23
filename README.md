@@ -164,9 +164,10 @@ docs/                                    调研、架构、运维、合规
 任务：
 
 - `GET|POST /api/cron/collect`：每 2 小时（`vercel.json`），也可在管理后台点击“立即采集”。
-- `GET|POST /api/cron/digest`：每小时检查一次用户本地时间、频次、免打扰；到点生成并投递日报。
+- `GET|POST /api/cron/digest`：每小时检查一次用户本地时间、频次、免打扰；到点生成并投递日报，若某小时错过会在后续小时检查补跑。
 - Cron 采集会遵守每个来源的 `fetchIntervalMinutes`；管理后台“立即采集”和手工 CLI 会强制忽略间隔。两个 Cron 端点均用 `CRON_SECRET` 做 Bearer 或 `x-cron-secret` 校验；本地未配置密钥时允许运行，生产未配置会返回 503（fail closed）。
 - 独立 Worker 建议：`npm run pipeline:all` 可由 systemd / GitHub Actions / 云函数定时器调用；Serverless 长任务可调用同一 API。
+- 本机 Windows：任务计划 `AI Daily Radar Auto Update` 每小时执行 `scripts/windows-daily-update.ps1`，自动拉起生产服务并调用两个 Cron 接口；日志在 `work/daily-update.log`。
 
 ---
 

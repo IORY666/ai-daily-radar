@@ -505,7 +505,8 @@ export async function findDueDigests(now = new Date()) {
     const localMinutes = Number(get("hour")) * 60 + Number(get("minute"));
     const [dh, dm] = pref.digestTime.split(":").map(Number);
     const target = dh * 60 + dm;
-    if (localMinutes < target || localMinutes > target + 59) continue;
+    // Generate at the configured time and allow safe catch-up on later hourly checks.
+    if (localMinutes < target) continue;
     const weekday = get("weekday");
     if (pref.frequency === "WEEKDAYS" && ["Sat", "Sun"].includes(weekday)) continue;
     if (pref.frequency === "WEEKLY" && weekday !== "Mon") continue;

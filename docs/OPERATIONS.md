@@ -59,7 +59,7 @@ npm run db:seed
 `vercel.json`：
 
 - `/api/cron/collect`：`0 */2 * * *`
-- `/api/cron/digest`：`0 * * * *`（服务端按用户本地时区匹配 `digestTime` 到 `+59` 分钟窗口，并检查频次与 DND）
+- `/api/cron/digest`：`0 * * * *`（到达 `digestTime` 后检查频次与 DND；若当次错过，后续小时检查会安全补跑；投递仍由 `dedupeKey` 防重）
 
 Vercel 调用 Cron 时携带 `Authorization: Bearer $CRON_SECRET`。本地无 `CRON_SECRET` 时允许调用，生产必须配置；生产缺失时 Cron 返回 503。Cron 采集遵守 `Source.fetchIntervalMinutes`，后台“立即采集”和手工 CLI 会强制执行。
 
@@ -70,6 +70,15 @@ npm run pipeline:all
 ```
 
 可由 systemd timer、GitHub Actions schedule、云函数 Timer 或 Kubernetes CronJob 调用。真实采集与 AI 解读可能运行超过 Serverless 默认限制，长任务建议独立容器；路由已声明 `maxDuration = 300` 供支持的平台使用。
+
+### Windows 本机自动更新
+
+仓库提供 scripts/windows-daily-update.ps1，任务每小时调用一次 Cron 接口；如果生产服务未运行会先启动，采集按来源间隔执行，日报到点后生成并投递。
+
+```powershell
+Get-ScheduledTask -TaskName 'AI Daily Radar Auto Update' | Get-ScheduledTaskInfo
+Get-Content .\work\daily-update.log -Tail 20
+```
 
 ## 5. 采集源与配额
 
