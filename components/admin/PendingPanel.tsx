@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ExternalLink, Inbox, RotateCcw, Save, X } from "lucide-react";
 import { CONTENT_TYPE_LABELS, CREDIBILITY_LABELS } from "@/lib/types";
 import type { AdminNotice } from "./ui";
@@ -57,11 +57,20 @@ function typeTone(type: string) {
 }
 
 export default function PendingPanel({ pendingContent, timezone, onNotify, onRefresh }: PendingPanelProps) {
+  const pageSize = 10;
   const [items, setItems] = useState<AdminPendingContent[]>(pendingContent);
+  const [page, setPage] = useState(1);
   const [drafts, setDrafts] = useState<Record<string, PendingDraft>>(() => makeDrafts(pendingContent));
   const [busy, setBusy] = useState<Record<string, PendingBusy>>({});
   const [rowMessages, setRowMessages] = useState<Record<string, AdminNotice | undefined>>({});
   const [panelNotice, setPanelNotice] = useState<AdminNotice | null>(null);
+
+  const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+  const visibleItems = items.slice((page - 1) * pageSize, page * pageSize);
+
+  useEffect(() => {
+    setPage((current) => Math.min(current, Math.max(1, Math.ceil(items.length / pageSize))));
+  }, [items.length]);
 
   function setRowMessage(id: string, message: AdminNotice | null) {
     setRowMessages((previous) => ({ ...previous, [id]: message ?? undefined }));
@@ -204,9 +213,35 @@ export default function PendingPanel({ pendingContent, timezone, onNotify, onRef
         </span>
       </div>
 
+      {items.length > pageSize ? (
+        <nav className={styles.pagination} aria-label="待确认内容分页">
+          <span>
+            第 {page} / {pageCount} 页 · 当前显示 {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, items.length)} 条
+          </span>
+          <div className={styles.paginationActions}>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              disabled={page === 1}
+            >
+              上一页
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+              disabled={page === pageCount}
+            >
+              下一页
+            </button>
+          </div>
+        </nav>
+      ) : null}
+
       {items.length ? (
         <div className={styles.pendingList}>
-          {items.map((item) => {
+          {visibleItems.map((item) => {
             const draft = drafts[item.id] ?? {
               title: item.title,
               oneLine: item.oneLine,
@@ -382,6 +417,30 @@ export default function PendingPanel({ pendingContent, timezone, onNotify, onRef
           </div>
         </div>
       )}
+
+      {items.length > pageSize ? (
+        <nav className={styles.pagination} aria-label="待确认内容分页">
+          <span>处理当前页后可继续翻页，已发布或隐藏的内容会从列表中移除。</span>
+          <div className={styles.paginationActions}>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              disabled={page === 1}
+            >
+              上一页
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
+              disabled={page === pageCount}
+            >
+              下一页
+            </button>
+          </div>
+        </nav>
+      ) : null}
     </div>
   );
 }

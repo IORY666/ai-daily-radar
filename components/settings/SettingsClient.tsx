@@ -268,9 +268,14 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
             重新走一遍引导
             <ChevronRight size={15} aria-hidden="true" />
           </Link>
-          <button type="button" className={styles.primaryButton} onClick={() => void savePreferences()} disabled={savingPrefs || !hydrated}>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={() => void savePreferences()}
+            disabled={savingPrefs || !hydrated || !preferencesDirty}
+          >
             {savingPrefs ? <span className={styles.spinner} aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
-            {savingPrefs ? "保存中…" : "保存偏好"}
+            {savingPrefs ? "保存中…" : preferencesDirty ? "保存偏好" : "偏好已同步"}
           </button>
         </div>
       </header>
@@ -776,10 +781,22 @@ export default function SettingsClient({ initial }: { initial: SettingsInitialDa
 
           <footer className={styles.footer}>
             <span>设置只影响后续生成的简报与推送；历史日报保持原样。</span>
-            <button type="button" className={styles.footerSave} onClick={() => void savePreferences()} disabled={savingPrefs || !hydrated}>
-              <Save size={15} aria-hidden="true" />
-              {savingPrefs ? "保存中…" : "保存全部偏好"}
-            </button>
+            {preferencesDirty ? (
+              <button
+                type="button"
+                className={styles.footerSave}
+                onClick={() => void savePreferences()}
+                disabled={savingPrefs || !hydrated}
+              >
+                <Save size={15} aria-hidden="true" />
+                {savingPrefs ? "保存中…" : "保存偏好"}
+              </button>
+            ) : (
+              <span className={styles.footerSaved} role="status">
+                <Check size={14} aria-hidden="true" />
+                偏好已同步
+              </span>
+            )}
           </footer>
         </div>
       </div>

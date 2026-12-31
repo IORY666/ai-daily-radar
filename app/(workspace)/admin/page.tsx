@@ -87,7 +87,10 @@ export default async function AdminPage() {
     prisma.contentItem.findMany({
       where: pendingWhere,
       orderBy: { updatedAt: "desc" },
-      take: 80,
+      // The client paginates the editor forms so the DOM stays small. Keep the
+      // full current review queue available here so the KPI count does not
+      // silently hide items beyond the first page.
+      take: 300,
     }),
     prisma.projectProfile.findMany({
       where: { contentItem: { isDemo: demoMode } },

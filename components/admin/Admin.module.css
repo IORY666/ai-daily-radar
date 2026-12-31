@@ -1017,6 +1017,29 @@
   box-shadow: 0 0 0 3px var(--ad-teal-soft);
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px;
+  color: var(--ad-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.paginationActions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+
+.paginationActions .secondaryButton {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 10.5px;
+}
+
 .sourceList,
 .clusterList,
 .pendingList {
@@ -2380,6 +2403,19 @@ a.canonicalLink:hover {
 
   .emptyState {
     padding: 17px;
+  }
+
+  .pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .paginationActions {
+    width: 100%;
+  }
+
+  .paginationActions .secondaryButton {
+    flex: 1;
   }
 }
 

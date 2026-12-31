@@ -1188,6 +1188,16 @@
   color: var(--st-teal);
 }
 
+.footerSaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 35px;
+  color: var(--st-muted);
+  font-size: 11px;
+  font-weight: 680;
+}
+
 .toast {
   position: fixed;
   z-index: 60;
@@ -1360,7 +1370,8 @@
   }
 
   .hero h1 {
-    font-size: clamp(2rem, 12vw, 2.8rem);
+    max-width: 12ch;
+    font-size: clamp(1.85rem, 10vw, 2.45rem);
   }
 
   .heroActions {
@@ -1438,6 +1449,16 @@
     right: 12px;
     bottom: 12px;
     width: calc(100vw - 24px);
+  }
+
+  .sectionNav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .navItem {
+    min-width: 0;
   }
 }
 
