@@ -18,12 +18,16 @@ interface TestOutcome {
   message: string;
 }
 
+function integrationOwner(provider: z.infer<typeof providerSchema>["provider"], userId: string) {
+  return provider === "FEISHU" ? userId : undefined;
+}
+
 function testResponse(outcome: TestOutcome) {
   return json(outcome, outcome.ok ? 200 : 400);
 }
 
 async function testLlm(userId: string): Promise<TestOutcome> {
-  const config = await getIntegration("LLM", userId);
+  const config = await getIntegration("LLM", integrationOwner("LLM", userId));
   if (!config.apiKey || !config.baseUrl || !config.model) {
     return { ok: false, message: "LLM 配置不完整，请填写 Base URL、API Key 和模型" };
   }
@@ -50,7 +54,7 @@ async function testLlm(userId: string): Promise<TestOutcome> {
 }
 
 async function testGithub(userId: string): Promise<TestOutcome> {
-  const config = await getIntegration("GITHUB", userId);
+  const config = await getIntegration("GITHUB", integrationOwner("GITHUB", userId));
   if (!config.token) return { ok: false, message: "GitHub Token 尚未配置" };
 
   const response = await fetchWithTimeout(
@@ -72,7 +76,7 @@ async function testGithub(userId: string): Promise<TestOutcome> {
 }
 
 async function testResend(userId: string): Promise<TestOutcome> {
-  const config = await getIntegration("RESEND", userId);
+  const config = await getIntegration("RESEND", integrationOwner("RESEND", userId));
   if (!config.apiKey || !config.from) {
     return { ok: false, message: "Resend 配置不完整，请填写 API Key 和发件人" };
   }
@@ -95,7 +99,7 @@ async function testResend(userId: string): Promise<TestOutcome> {
 }
 
 async function testFeishu(userId: string): Promise<TestOutcome> {
-  const config = await getIntegration("FEISHU", userId);
+  const config = await getIntegration("FEISHU", integrationOwner("FEISHU", userId));
   if (!config.webhookUrl) return { ok: false, message: "飞书 Webhook 尚未配置" };
   if (!isAllowedIntegrationUrl(config.webhookUrl)) return { ok: false, message: "飞书 Webhook 必须是 HTTPS（本机 localhost 可使用 HTTP）" };
 

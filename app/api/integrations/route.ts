@@ -37,6 +37,13 @@ const feishuSchema = z.object({
   secret: z.string().max(2048, "secret 过长").optional(),
 });
 
+// LLM, GitHub and Resend are workspace-level integrations used by the
+// background collector and digest worker. Feishu remains user-scoped because
+// each user can have a different destination webhook.
+function integrationOwner(provider: IntegrationProvider, userId: string) {
+  return provider === "FEISHU" ? userId : undefined;
+}
+
 function invalid(message: string) {
   return json({ ok: false, error: message }, 400);
 }
@@ -69,21 +76,21 @@ export async function PUT(request: Request) {
         const parsed = llmSchema.safeParse(body.values);
         if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "LLM 配置无效");
         if (Object.keys(parsed.data).length === 0) return invalid("values 至少包含一个配置字段");
-        await saveIntegration("LLM", parsed.data, user.id);
+        await saveIntegration("LLM", parsed.data, integrationOwner("LLM", user.id));
         break;
       }
       case "GITHUB": {
         const parsed = githubSchema.safeParse(body.values);
         if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "GitHub 配置无效");
         if (Object.keys(parsed.data).length === 0) return invalid("values 至少包含一个配置字段");
-        await saveIntegration("GITHUB", parsed.data, user.id);
+        await saveIntegration("GITHUB", parsed.data, integrationOwner("GITHUB", user.id));
         break;
       }
       case "RESEND": {
         const parsed = resendSchema.safeParse(body.values);
         if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "Resend 配置无效");
         if (Object.keys(parsed.data).length === 0) return invalid("values 至少包含一个配置字段");
-        await saveIntegration("RESEND", parsed.data, user.id);
+        await saveIntegration("RESEND", parsed.data, integrationOwner("RESEND", user.id));
         break;
       }
       case "FEISHU": {
@@ -111,7 +118,7 @@ export async function DELETE(request: Request) {
     }
 
     const user = await getCurrentUser();
-    await clearIntegration(providerResult.data, user.id);
+    await clearIntegration(providerResult.data, integrationOwner(providerResult.data, user.id));
     return json({ ok: true, status: await getIntegrationStatus(user.id) });
   } catch (error) {
     return errorResponse(error);
